@@ -4,6 +4,8 @@ export type {
   Config,
   FailOn,
   Finding,
+  HarnessId,
+  HarnessSetting,
   ImportNode,
   LintDoc,
   LoadedFile,
@@ -31,6 +33,21 @@ export {
   findCodeRanges,
   maskCode,
 } from './core/text.js';
+export {
+  HARNESS_IDS,
+  HARNESS_SETTINGS,
+  HARNESS_INFO,
+  harnessLabel,
+  detectHarness,
+  resolveHarnessId,
+  isHarnessId,
+  isHarnessSetting,
+  findProjectRoot,
+  chainFromProjectRoot,
+  type HarnessInfo,
+} from './harness.js';
+export { parseJsonc } from './harnesses/loader.js';
+export { parseCodexConfig } from './harnesses/codex.js';
 export { scanProject, buildScanModel, matchConditionalRules, chainDirs, type ScanProjectInput } from './scanner.js';
 export { traceProject, type TraceProjectInput } from './trace.js';
 export { initProject, type InitResult } from './init.js';

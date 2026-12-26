@@ -12,6 +12,7 @@
 - [ ] `npm test`
 - [ ] `npm run build`
 - [ ] `npm run docs:rules` if rule metadata changed
+- [ ] `docs/HARNESSES.md` updated if adapter scope or limits changed
 - [ ] Tests cover the new behavior and at least one false-positive guard
 
 ## Notes for reviewers

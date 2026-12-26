@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { TraceResult } from './types.js';
 import { analyzeModel } from './core/analyze.js';
 import { toPosix } from './fsutil.js';
+import { harnessLabel } from './harness.js';
 import { buildScanModel, matchConditionalRules, type ScanProjectInput } from './scanner.js';
 import { TOOL_NAME, VERSION } from './version.js';
 
@@ -34,14 +35,19 @@ export function traceProject(input: TraceProjectInput): TraceResult {
   const addedTokens = added.reduce((sum, item) => sum + item.tokens, 0);
   const totalTokens = baseTokens + addedTokens;
 
-  const notes = [
-    "Excludes Claude Code's system prompt, built-in tools, MCP servers, auto memory and the conversation itself.",
-  ];
-  if (!model.includeUser) notes.push('User scope (~/.claude) not included; pass --user to include it.');
+  const harnessNote =
+    model.harness === 'claude'
+      ? "Excludes Claude Code's system prompt, built-in tools, MCP servers, auto memory and the conversation itself."
+      : model.harness === 'agents'
+        ? "Excludes the harness's system prompt, built-in tool schemas, MCP servers, memories and the conversation itself."
+        : `Excludes ${harnessLabel(model.harness)}'s system prompt, built-in tool schemas, MCP servers, memories and the conversation itself.`;
+  const notes = [harnessNote, ...model.notes];
+  if (!model.includeUser) notes.push('User scope not included; pass --user to include global instruction files.');
 
   return {
     tool: TOOL_NAME,
     version: VERSION,
+    harness: model.harness,
     root: model.root,
     file: relative,
     generatedAt: new Date().toISOString(),

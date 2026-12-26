@@ -10,6 +10,7 @@ import type {
   Severity,
 } from '../types.js';
 import { lintAssets, lintContent, resolveRuleSeverity, ruleMetadata } from './rules.js';
+import { harnessHint } from '../harness.js';
 import { countLoadedLines, estimateTokens, loadedChars, stripHtmlComments } from './text.js';
 
 const SEVERITY_RANK: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
@@ -26,13 +27,16 @@ function hintFor(ruleId: string): string | undefined {
 
 function sizeFindings(model: ScanModel): Finding[] {
   const findings: Finding[] = [];
+  const claude = model.harness === 'claude';
   for (const doc of model.docs) {
     if (!doc.launch) continue;
     if (doc.lines > 200) {
       findings.push({
         ruleId: 'size/file-lines',
         severity: 'warning',
-        message: `File reaches ${doc.lines.toLocaleString('en-US')} loaded lines (Anthropic's target is under 200 per file).`,
+        message: claude
+          ? `File reaches ${doc.lines.toLocaleString('en-US')} loaded lines (Anthropic's target is under 200 per file).`
+          : `File reaches ${doc.lines.toLocaleString('en-US')} loaded lines; keep instruction files under 200 lines.`,
         file: doc.path,
         line: 1,
         hint: hintFor('size/file-lines'),
@@ -42,7 +46,9 @@ function sizeFindings(model: ScanModel): Finding[] {
       findings.push({
         ruleId: 'size/file-chars',
         severity: 'warning',
-        message: `File reaches ${doc.chars.toLocaleString('en-US')} loaded characters; Claude Code's own size warning starts at 40,000.`,
+        message: claude
+          ? `File reaches ${doc.chars.toLocaleString('en-US')} loaded characters; Claude Code's own size warning starts at 40,000.`
+          : `File reaches ${doc.chars.toLocaleString('en-US')} loaded characters; keep instruction files under 40,000 characters.`,
         file: doc.path,
         line: 1,
         hint: hintFor('size/file-chars'),
@@ -142,13 +148,21 @@ export function analyzeModel(model: ScanModel): ScanResult {
     });
   }
 
-  const findings = sortFindings(dedupeFindings(applyOverrides(rawFindings, model.rules)));
+  let findings = dedupeFindings(applyOverrides(rawFindings, model.rules));
+  if (model.harness !== 'claude') {
+    findings = findings.map((finding) => {
+      const hint = harnessHint(finding.ruleId, model.harness);
+      return hint ? { ...finding, hint } : finding;
+    });
+  }
+  findings = sortFindings(findings);
   const counts: ScanCounts = { error: 0, warning: 0, info: 0 };
   for (const finding of findings) counts[finding.severity]++;
 
   return {
     tool: TOOL_NAME,
     version: VERSION,
+    harness: model.harness,
     root: model.root,
     generatedAt: new Date().toISOString(),
     options: {
@@ -157,6 +171,7 @@ export function analyzeModel(model: ScanModel): ScanResult {
       contextWindow: model.contextWindow,
       includeUser: model.includeUser,
       failOn: model.failOn,
+      harness: model.harnessSetting,
       rules: model.rules,
     },
     status: shouldFail(counts, model.failOn) ? 'fail' : 'pass',

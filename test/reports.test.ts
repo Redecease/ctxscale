@@ -160,6 +160,73 @@ describe('GitHub annotations', () => {
   });
 });
 
+describe('reports for non-Claude harnesses', () => {
+  function codexResult(): ScanResult {
+    const p = project();
+    p.write('AGENTS.md', ['# Rules', '', 'Use pnpm for installs.', '', 'Use npm for installs.', ''].join('\n'));
+    return scanProject({ root: p.dir, env: {}, harness: 'codex' });
+  }
+
+  it('uses the resolved harness label, footer and hints in pretty, markdown, HTML and GitHub output', () => {
+    const result = codexResult();
+    expect(result.harness).toBe('codex');
+    const contradiction = result.findings.find((finding) => finding.ruleId === 'content/contradiction');
+    expect(contradiction?.hint).toContain('path-scoped rules');
+    expect(contradiction?.hint).not.toContain('.claude');
+
+    const pretty = renderPretty(result, { color: false });
+    expect(pretty).toContain('Codex');
+    expect(pretty).toContain('project scope');
+    expect(pretty).toContain("est. tokens = chars ÷ 4, not the provider's tokenizer");
+    expect(pretty).not.toContain("Anthropic's tokenizer");
+    expect(pretty).not.toContain('asset listing');
+
+    const markdown = renderMarkdown(result);
+    expect(markdown).toContain('| Harness | Codex (`codex`) |');
+    expect(markdown).toContain("not the provider's tokenizer");
+    expect(markdown).not.toContain("Anthropic's tokenizer");
+
+    const html = renderHtmlReport(result);
+    expect(html).toContain('What Codex loads before your first prompt:');
+    expect(html).toContain('Codex · project scope');
+    expect(html).toContain('not the provider&#39;s tokenizer');
+    expect(html).not.toContain('not Anthropic');
+    expect(html).not.toContain('What Claude Code loads');
+
+    const github = renderGithub(result);
+    expect(github).toMatch(/^::notice title=ctxscale::PASS /);
+    expect(github).toContain('::warning file=AGENTS.md,line=5,title=content/contradiction::');
+  });
+
+  it('uses harness-neutral size messages for non-Claude adapters and keeps the Claude wording for Claude Code', () => {
+    const lines = ['# Rules', '', ...Array.from({ length: 201 }, (_, index) => `- Step ${index}: keep handler ${index} small and documented.`)].join('\n');
+    const codexProject = project();
+    codexProject.write('AGENTS.md', `${lines}\n`);
+    const codex = scanProject({ root: codexProject.dir, harness: 'codex' });
+    const codexFinding = codex.findings.find((finding) => finding.ruleId === 'size/file-lines');
+    expect(codexFinding?.message).toContain('keep instruction files under 200 lines');
+    expect(codexFinding?.message).not.toContain('Anthropic');
+    expect(codexFinding?.hint).toContain('path-scoped rules');
+    expect(codexFinding?.hint).not.toContain('.claude');
+
+    const claudeProject = project();
+    claudeProject.write('CLAUDE.md', `${lines}\n`);
+    const claude = scanProject({ root: claudeProject.dir, harness: 'claude' });
+    const claudeFinding = claude.findings.find((finding) => finding.ruleId === 'size/file-lines');
+    expect(claudeFinding?.message).toContain("Anthropic's target");
+  });
+
+  it('keeps the Claude-specific footer when scanning Claude Code', () => {
+    const p = project();
+    p.write('CLAUDE.md', '# Rules\n\nRun `pnpm test` before committing.\n');
+    const result = scanProject({ root: p.dir, env: {} });
+    expect(result.harness).toBe('claude');
+    expect(renderPretty(result, { color: false })).toContain("not Anthropic's tokenizer");
+    expect(renderHtmlReport(result)).toContain('not Anthropic&#39;s tokenizer');
+    expect(renderMarkdown(result)).toContain('| Harness | Claude Code (`claude`) |');
+  });
+});
+
 describe('HTML report', () => {
   it('renders a self-contained, escaped, offline report', () => {
     const result = messyResult();

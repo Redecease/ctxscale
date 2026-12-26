@@ -6,7 +6,8 @@ Security fixes are provided for the latest published release of `ctxscale`.
 
 ## What ctxscale does with your files
 
-- It reads local files in the scan directory, ancestor `CLAUDE.md` files, and — only with `--user` — your Claude config directory (`~/.claude` or `$CLAUDE_CONFIG_DIR`).
+- It reads local instruction, rule and harness config files in and above the scan directory — for example `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules/`, `.github/instructions/`, `opencode.json(c)`, `.codex/config.toml` and `.gemini/settings.json`.
+- Only with `--user`, it also reads the active adapter's global instruction scope (`~/.claude` or `$CLAUDE_CONFIG_DIR`, `$CODEX_HOME`, global OpenCode files and config, `~/.gemini`).
 - It does **not** make network requests, run your project's code, send telemetry, or upload file contents.
 - The HTML report is self-contained and embeds paths, finding messages, and token estimates. Review it before sharing publicly: paths and quoted instruction fragments can be sensitive.
 - When a suspected credential is found, ctxscale reports its type and location but never prints the matched secret value.

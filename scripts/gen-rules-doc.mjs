@@ -19,6 +19,7 @@ const GROUP_TITLES = {
   secret: 'Secrets',
   content: 'Content quality',
   assets: 'Skills, commands and agents',
+  harness: 'Harness-specific checks',
 };
 
 const lines = [];

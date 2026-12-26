@@ -1,5 +1,5 @@
 name: ctxscale
-description: Check what Claude Code loads at launch, lint CLAUDE.md/rules/skills, and fail pull requests that exceed your context budget.
+description: Check what a coding agent loads at launch (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot or AGENTS.md), lint its rules, and fail pull requests over a context budget.
 author: Redecease
 branding:
   icon: activity
@@ -35,7 +35,7 @@ inputs:
     required: false
     default: ''
   args:
-    description: Extra arguments appended to the scan command.
+    description: Extra arguments appended to the scan command (for example `--harness codex` when auto-detection is ambiguous).
     required: false
     default: ''
 

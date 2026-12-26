@@ -8,6 +8,7 @@ const CONFIG_CONTENT = `${JSON.stringify(
     budget: 4000,
     contextWindow: 200000,
     failOn: 'error',
+    harness: 'auto',
     rules: {},
   },
   null,
@@ -33,7 +34,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check Claude Code context
+      - name: Check agent context
         run: npx --yes ctxscale@latest scan . --format github --fail-on error
 `;
 

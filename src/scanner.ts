@@ -22,6 +22,9 @@ import {
   stripHtmlComments,
 } from './core/text.js';
 import { CtxscaleError, resolveOptions, type OptionFlags } from './config.js';
+import { buildHarnessContext } from './harnesses/index.js';
+import { createHarnessContext } from './harnesses/loader.js';
+import { resolveHarnessId } from './harness.js';
 import {
   displayPath,
   isDirectory,
@@ -39,6 +42,8 @@ export interface ScanProjectInput extends OptionFlags {
   root: string;
   homeDir?: string;
   configDir?: string;
+  /** Environment used for harness paths and feature flags. Defaults to process.env. */
+  env?: NodeJS.ProcessEnv;
 }
 
 interface ScanContext {
@@ -81,9 +86,9 @@ function resolveHome(input: ScanProjectInput): string {
   return path.resolve(input.homeDir ?? os.homedir());
 }
 
-function resolveConfigDir(input: ScanProjectInput, homeDir: string): string {
+function resolveConfigDir(input: ScanProjectInput, homeDir: string, env: NodeJS.ProcessEnv): string {
   if (input.configDir) return path.resolve(input.configDir);
-  const envDir = process.env.CLAUDE_CONFIG_DIR;
+  const envDir = env.CLAUDE_CONFIG_DIR;
   if (envDir && envDir.trim() !== '') {
     const expanded = envDir === '~' ? homeDir : envDir.startsWith('~/') || envDir.startsWith('~\\') ? path.join(homeDir, envDir.slice(2)) : envDir;
     return path.resolve(expanded);
@@ -620,9 +625,32 @@ export function buildScanModel(input: ScanProjectInput): ScanModel {
   const root = path.resolve(input.root);
   if (!isDirectory(root)) throw new CtxscaleError(`Path is not a directory: ${input.root}`);
   const homeDir = resolveHome(input);
-  const configDir = resolveConfigDir(input, homeDir);
+  const env = input.env ?? process.env;
   const options = resolveOptions(root, input);
+  const harness = resolveHarnessId(root, options.harness);
 
+  if (harness !== 'claude') {
+    const hctx = createHarnessContext({ root, homeDir, env, includeUser: options.includeUser });
+    buildHarnessContext(harness, hctx);
+    return {
+      harness,
+      harnessSetting: options.harness,
+      root,
+      contextWindow: options.contextWindow,
+      budget: options.budget,
+      budgetSource: options.budgetSource,
+      includeUser: options.includeUser,
+      failOn: options.failOn,
+      rules: options.rules,
+      docs: hctx.docs,
+      rootFiles: hctx.rootFiles,
+      assets: hctx.assets,
+      structuralFindings: hctx.findings,
+      notes: hctx.notes,
+    };
+  }
+
+  const configDir = resolveConfigDir(input, homeDir, env);
   const ctx: ScanContext = {
     root,
     homeDir,
@@ -727,6 +755,8 @@ export function buildScanModel(input: ScanProjectInput): ScanModel {
   scanAssetsForBase(ctx, path.join(root, '.claude'), 'project');
 
   return {
+    harness: 'claude',
+    harnessSetting: options.harness,
     root,
     contextWindow: options.contextWindow,
     budget: options.budget,

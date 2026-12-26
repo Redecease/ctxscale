@@ -2,7 +2,7 @@
 
 # Lint rules
 
-ctxscale 0.1.0 ships with **24 checks**. Every finding has a stable ID you can use in `ctxscale.config.json`; see [Configuration](CONFIGURATION.md#rule-overrides) for changing severities or turning rules off.
+ctxscale 0.2.0 ships with **30 checks**. Every finding has a stable ID you can use in `ctxscale.config.json`; see [Configuration](CONFIGURATION.md#rule-overrides) for changing severities or turning rules off.
 
 | Group | Rules |
 | --- | ---: |
@@ -13,6 +13,7 @@ ctxscale 0.1.0 ships with **24 checks**. Every finding has a stable ID you can u
 | [Secrets](#secrets) | 1 |
 | [Content quality](#content-quality) | 4 |
 | [Skills, commands and agents](#skills-commands-and-agents) | 4 |
+| [Harness-specific checks](#harness-specific-checks) | 6 |
 
 ## Size and budget
 
@@ -26,17 +27,17 @@ ctxscale 0.1.0 ships with **24 checks**. Every finding has a stable ID you can u
 
 **Default severity:** `warning` · **Always-on context exceeds the budget**
 
-Total launch load (instruction files, imports and visible asset listings) is above the configured token budget. Above 2x the budget it becomes an error.
+Total launch load (instruction files, their imports and, for Claude Code, visible asset listings) is above the configured token budget. Above 2x the budget it becomes an error.
 
-**Fix:** Move path-specific guidance into .claude/rules/ with paths: frontmatter, or move procedures into a skill.
+**Fix:** Move path-specific guidance into path-scoped rules or on-demand skills, and keep only what every session needs.
 
 ### `size/file-lines`
 
 **Default severity:** `warning` · **Instruction file is over 200 loaded lines**
 
-Anthropic recommends keeping each CLAUDE.md under 200 lines; longer files cost more and reduce adherence.
+Anthropic recommends keeping each CLAUDE.md under 200 lines; ctxscale applies the same guideline to every adapter's instruction files.
 
-**Fix:** Move procedures into a skill and path-specific rules into .claude/rules/ with paths: frontmatter.
+**Fix:** Move procedures into on-demand skills and file-specific guidance into path-scoped rules.
 
 ### `size/file-chars`
 
@@ -44,7 +45,7 @@ Anthropic recommends keeping each CLAUDE.md under 200 lines; longer files cost m
 
 Claude Code's own /status size warning starts at 40,000 characters per file at launch.
 
-**Fix:** Trim content Claude can derive from the repository, or scope it to the paths where it matters.
+**Fix:** Trim content the agent can derive from the repository, or scope it to the files where it matters.
 
 ## Imports
 
@@ -52,7 +53,7 @@ Claude Code's own /status size warning starts at 40,000 characters per file at l
 | --- | --- | --- |
 | `import/missing` | error | Imported file does not exist |
 | `import/cycle` | error | Import cycle detected |
-| `import/depth-exceeded` | warning | Import is beyond the 4-hop depth limit |
+| `import/depth-exceeded` | warning | Import is beyond the depth limit |
 | `import/duplicate` | info | File is imported more than once |
 | `import/external` | info | Import points outside the project |
 | `import/expensive` | info | Expensive import loads every session |
@@ -61,7 +62,7 @@ Claude Code's own /status size warning starts at 40,000 characters per file at l
 
 **Default severity:** `error` · **Imported file does not exist**
 
-An @path import points to a missing file, so the guidance silently never reaches Claude.
+An @path import points to a missing file, so the guidance never reaches the agent context.
 
 **Fix:** Fix the path (relative to the importing file, forward slashes on Windows) or remove the import.
 
@@ -75,9 +76,9 @@ A file imports one of its own ancestors.
 
 ### `import/depth-exceeded`
 
-**Default severity:** `warning` · **Import is beyond the 4-hop depth limit**
+**Default severity:** `warning` · **Import is beyond the depth limit**
 
-Claude Code expands imports up to four hops deep; deeper imports are not loaded.
+The import chain is deeper than the harness expands (Claude Code: four hops; Gemini CLI: five levels by default).
 
 **Fix:** Inline the content, flatten the import chain, or reference the file by backticked path instead.
 
@@ -142,9 +143,9 @@ Claude Code accepts either location in a directory. Keeping both makes it unclea
 
 **Default severity:** `info` · **No instruction files found**
 
-No CLAUDE.md, CLAUDE.local.md, AGENTS.md, or .claude/rules were found at launch scope.
+No instruction files for the active harness were found at launch scope.
 
-**Fix:** Run /init in Claude Code, or write a short CLAUDE.md with build commands and conventions Claude cannot infer.
+**Fix:** Run /init in your harness, or write a short instruction file with build commands and conventions the agent cannot infer.
 
 ## Rule frontmatter
 
@@ -196,9 +197,9 @@ A token, key, private key block, or credential assignment appears in a file Clau
 
 **Default severity:** `info` · **Vague instruction**
 
-The instruction cannot be verified. Anthropic recommends concrete, checkable rules such as an exact command or style.
+The instruction cannot be verified. Concrete, checkable rules such as an exact command or style work better than general advice.
 
-**Fix:** Replace it with the exact command, convention, or check you want Claude to follow.
+**Fix:** Replace it with the exact command, convention, or check you want the agent to follow.
 
 ### `content/duplicate`
 
@@ -212,9 +213,9 @@ Very similar lines appear more than once across always-on files, which wastes co
 
 **Default severity:** `warning` · **Contradictory instructions**
 
-Two always-on instructions disagree. Anthropic notes Claude may pick either one arbitrarily.
+Two always-on instructions disagree. When rules conflict, the model may follow either one arbitrarily.
 
-**Fix:** Remove one, or scope each to specific paths with .claude/rules/ paths: frontmatter.
+**Fix:** Remove one, or scope each instruction to the paths where it applies with path-scoped rules.
 
 ### `content/empty-file`
 
@@ -264,3 +265,62 @@ Claude Code caps each entry's combined listing text (name, description, when_to_
 The body is not loaded until the skill runs, but a large body crowds context when it does. Anthropic recommends keeping SKILL.md under 500 lines.
 
 **Fix:** Move reference material into supporting files that the skill reads only when needed.
+
+## Harness-specific checks
+
+| Rule | Default | What it catches |
+| --- | --- | --- |
+| `harness/limit-reached` | warning | Harness instruction limit reached |
+| `harness/shadowed-file` | info | Instruction file is shadowed |
+| `harness/invalid-frontmatter` | warning | Harness-specific frontmatter is invalid |
+| `harness/invalid-pattern` | warning | Invalid path pattern in harness rule |
+| `harness/not-counted` | info | Instruction is not counted automatically |
+| `harness/invalid-config` | warning | Harness configuration could not be read |
+
+### `harness/limit-reached`
+
+**Default severity:** `warning` · **Harness instruction limit reached**
+
+The harness stops adding instruction files once a documented size limit is reached (for example Codex stops at project_doc_max_bytes, 32 KiB by default).
+
+**Fix:** Trim earlier files or raise the limit in the harness config, then run ctxscale again.
+
+### `harness/shadowed-file`
+
+**Default severity:** `info` · **Instruction file is shadowed**
+
+A lower-priority instruction file exists at the same level but the active harness does not load it.
+
+**Fix:** Remove the unused file or keep one canonical instruction file at that level.
+
+### `harness/invalid-frontmatter`
+
+**Default severity:** `warning` · **Harness-specific frontmatter is invalid**
+
+Frontmatter that controls whether a Cursor .mdc or Copilot .instructions.md rule loads cannot be parsed, so ctxscale cannot count the rule automatically.
+
+**Fix:** Fix the YAML frontmatter, especially alwaysApply, globs and description.
+
+### `harness/invalid-pattern`
+
+**Default severity:** `warning` · **Invalid path pattern in harness rule**
+
+A glob pattern (Cursor globs or Copilot applyTo) cannot be parsed and matches no files.
+
+**Fix:** Fix the glob pattern, then run ctxscale trace on a file that should match.
+
+### `harness/not-counted`
+
+**Default severity:** `info` · **Instruction is not counted automatically**
+
+A rule or configured instruction is agent-requested, manual, missing, or a remote URL. ctxscale is local-only and does not count these in launch totals.
+
+**Fix:** Move it into an always-applied file if it belongs in context at launch. Remote URLs are never fetched.
+
+### `harness/invalid-config`
+
+**Default severity:** `warning` · **Harness configuration could not be read**
+
+A harness config file (such as opencode.jsonc, Codex config.toml or Gemini settings.json) failed to parse; ctxscale fell back to defaults for that file.
+
+**Fix:** Fix the config syntax and run ctxscale again.

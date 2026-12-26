@@ -49,7 +49,8 @@ const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2
 
 /**
  * Browser-side preview of the content rules. It lints one pasted instruction file with the
- * same pure functions the CLI uses. Filesystem features (imports, rules, skills) need the CLI.
+ * same pure functions the CLI uses. Filesystem features (imports, rules, skills, harness
+ * adapters) need the CLI.
  */
 export function analyzeDemo(text: string): DemoResult {
   const empty: DemoResult = {
@@ -66,7 +67,7 @@ export function analyzeDemo(text: string): DemoResult {
 
   const stripped = stripHtmlComments(text);
   const doc: LintDoc = {
-    path: 'CLAUDE.md',
+    path: 'instructions.md',
     kind: 'memory',
     scope: 'project',
     launch: true,
@@ -241,7 +242,7 @@ function initDemo(): void {
     if (result.findings.length === 0) {
       const empty = el('li', 'finding-empty');
       const mark = el('span', 'finding-empty-mark', 'All clear');
-      const text = el('p', '', input.value.trim().length === 0 ? 'Paste a CLAUDE.md above to weigh it.' : 'No content issues found in this file. The full CLI also checks imports, rules, skills and scope.');
+      const text = el('p', '', input.value.trim().length === 0 ? 'Paste an instruction file above to weigh it.' : 'No content issues found in this file. The full CLI also checks imports, path-scoped rules, skills and harness limits.');
       empty.append(mark, text);
       findingsList.append(empty);
     } else {

@@ -20,5 +20,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Check Claude Code context
+      - name: Check agent context
         run: node dist/cli.js scan . --format github --fail-on warning

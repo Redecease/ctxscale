@@ -1,7 +1,7 @@
 {
   "name": "ctxscale",
-  "version": "0.1.0",
-  "description": "X-ray what Claude Code loads before it answers: context budget, lint rules and a CI gate for CLAUDE.md, rules, imports and skills.",
+  "version": "0.2.0",
+  "description": "X-ray what coding agents load before they answer: context budget, lint rules and a CI gate for Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, AGENTS.md, rules, imports and skills.",
   "type": "module",
   "bin": {
     "ctxscale": "dist/cli.js"
@@ -41,6 +41,12 @@
     "claude-code",
     "claude",
     "claude-md",
+    "codex",
+    "opencode",
+    "cursor",
+    "gemini-cli",
+    "github-copilot",
+    "agents-md",
     "ai-agents",
     "context-engineering",
     "linter",

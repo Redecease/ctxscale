@@ -2,8 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { FailOn, OutputFormat } from './types.js';
+import type { FailOn, HarnessSetting, OutputFormat } from './types.js';
 import { CtxscaleError, type OptionFlags } from './config.js';
+import { HARNESS_INFO, HARNESS_IDS, HARNESS_SETTINGS, isHarnessSetting } from './harness.js';
 import { RULE_CATALOG } from './core/rules.js';
 import { initProject } from './init.js';
 import { renderGithub, renderMarkdown, renderPretty, renderTracePretty } from './report.js';
@@ -24,8 +25,20 @@ export interface CliIO {
   color?: boolean;
 }
 
-type Command = 'scan' | 'trace' | 'init' | 'rules' | 'help';
-type SeenKey = 'format' | 'html' | 'budget' | 'window' | 'failOn' | 'includeUser' | 'configPath' | 'noConfig' | 'color' | 'root' | 'force';
+type Command = 'scan' | 'trace' | 'init' | 'rules' | 'harnesses' | 'help';
+type SeenKey =
+  | 'format'
+  | 'html'
+  | 'budget'
+  | 'window'
+  | 'failOn'
+  | 'includeUser'
+  | 'harness'
+  | 'configPath'
+  | 'noConfig'
+  | 'color'
+  | 'root'
+  | 'force';
 
 interface ParsedArgs {
   command: Command;
@@ -36,6 +49,7 @@ interface ParsedArgs {
   window?: number;
   failOn?: FailOn;
   includeUser?: boolean;
+  harness?: HarnessSetting;
   configPath?: string;
   noConfig: boolean;
   color?: boolean;
@@ -59,6 +73,7 @@ const OPTION_DISPLAY: Record<SeenKey, string> = {
   window: '--window',
   failOn: '--fail-on',
   includeUser: '--user',
+  harness: '--harness',
   configPath: '--config',
   noConfig: '--no-config',
   color: '--color / --no-color',
@@ -67,20 +82,22 @@ const OPTION_DISPLAY: Record<SeenKey, string> = {
 };
 
 const ALLOWED: Record<Exclude<Command, 'help'>, SeenKey[]> = {
-  scan: ['format', 'html', 'budget', 'window', 'failOn', 'includeUser', 'configPath', 'noConfig', 'color'],
-  trace: ['format', 'window', 'includeUser', 'configPath', 'noConfig', 'color', 'root'],
+  scan: ['format', 'html', 'budget', 'window', 'failOn', 'includeUser', 'harness', 'configPath', 'noConfig', 'color'],
+  trace: ['format', 'window', 'includeUser', 'harness', 'configPath', 'noConfig', 'color', 'root'],
   init: ['root', 'force'],
   rules: [],
+  harnesses: [],
 };
 
 export function helpText(): string {
-  return `${TOOL_NAME} ${VERSION} — X-ray what Claude Code loads before it answers.
+  return `${TOOL_NAME} ${VERSION} — X-ray what your coding agent loads before it answers.
 
 USAGE
   ctxscale [scan] [path] [options]       Audit launch context and lint instruction files
-  ctxscale trace <file> [options]        Show what loads at launch and when Claude touches <file>
+  ctxscale trace <file> [options]        Show what loads at launch and when the agent touches <file>
   ctxscale init [path] [--force]         Add ctxscale.config.json and a GitHub workflow
   ctxscale rules                         List every built-in check
+  ctxscale harnesses                     List supported harness adapters
   ctxscale --help | --version
 
 SCAN OPTIONS
@@ -90,7 +107,9 @@ SCAN OPTIONS
   --budget <tokens>                      Always-on token budget; 0 disables (default: 4000)
   --window <tokens>                      Context window size (default: 200000)
   --fail-on <error|warning|none>         When to exit 1 (default: error)
-  --user / --no-user                     Include or exclude user scope (~/.claude or $CLAUDE_CONFIG_DIR)
+  --harness <auto|claude|codex|opencode|cursor|gemini|copilot|agents>
+                                         Adapter to measure (default: auto, detects from project files)
+  --user / --no-user                     Include or exclude user scope (global instruction files)
   --html <file>                          Also write a self-contained HTML report
   --config <file>                        Use a specific config file
   --no-config                            Ignore ctxscale.config.json
@@ -99,7 +118,7 @@ SCAN OPTIONS
 TRACE OPTIONS
   --root <dir>                           Project root (default: current directory)
   --format <pretty|json>                 Output format (default: pretty)
-  --window, --user, --config, --no-config, --color
+  --harness, --window, --user, --config, --no-config, --color
 
 INIT OPTIONS
   --root <dir>                           Project root (alternative to the positional path)
@@ -107,12 +126,16 @@ INIT OPTIONS
 
 EXAMPLES
   npx ctxscale
+  npx ctxscale --harness codex
   npx ctxscale scan . --format markdown --fail-on warning
-  npx ctxscale trace src/api/users.ts
+  npx ctxscale trace src/api/users.ts --harness cursor
+  npx ctxscale harnesses
   npx ctxscale init
 
 Exit codes: 0 pass, 1 findings reached --fail-on, 2 usage/config/runtime error.
-Estimated tokens use chars ÷ 4, not Anthropic's tokenizer. Not affiliated with Anthropic.
+Adapters: claude (Claude Code), codex (Codex), opencode (OpenCode), cursor (Cursor),
+  gemini (Gemini CLI), copilot (GitHub Copilot), agents (portable AGENTS.md).
+Estimated tokens use chars ÷ 4, not any provider's tokenizer. Not affiliated with any harness vendor.
 `;
 }
 
@@ -128,7 +151,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
   let command: Command = 'scan';
   let index = 0;
   const first = argv[0];
-  if (first === 'scan' || first === 'trace' || first === 'init' || first === 'rules' || first === 'help') {
+  if (first === 'scan' || first === 'trace' || first === 'init' || first === 'rules' || first === 'harnesses' || first === 'help') {
     command = first;
     index = 1;
   }
@@ -226,6 +249,16 @@ export function parseArgs(argv: string[]): ParsedArgs {
           seen.add('failOn');
           break;
         }
+        case 'harness': {
+          const taken = takeValue(name, inline, argv, index);
+          if (!isHarnessSetting(taken.value)) {
+            throw new UsageError(`--harness must be one of: ${HARNESS_SETTINGS.join(', ')}. Got "${taken.value}".`);
+          }
+          parsed.harness = taken.value;
+          index = taken.next;
+          seen.add('harness');
+          break;
+        }
         case 'user': {
           noInlineValue();
           parsed.includeUser = true;
@@ -320,6 +353,10 @@ function validateArgs(parsed: ParsedArgs): void {
       if (parsed.positionals.length > 0) throw new UsageError('rules does not take positional arguments.');
       break;
     }
+    case 'harnesses': {
+      if (parsed.positionals.length > 0) throw new UsageError('harnesses does not take positional arguments.');
+      break;
+    }
   }
 }
 
@@ -329,6 +366,7 @@ function buildFlags(parsed: ParsedArgs, io: CliIO): OptionFlags {
     ...(parsed.window !== undefined ? { contextWindow: parsed.window } : {}),
     ...(parsed.includeUser !== undefined ? { includeUser: parsed.includeUser } : {}),
     ...(parsed.failOn !== undefined ? { failOn: parsed.failOn } : {}),
+    ...(parsed.harness !== undefined ? { harness: parsed.harness } : {}),
     ...(parsed.configPath !== undefined ? { configPath: path.resolve(io.cwd, parsed.configPath) } : {}),
     noConfig: parsed.noConfig,
   };
@@ -354,6 +392,22 @@ function renderRules(): string {
   return out.join('\n');
 }
 
+function renderHarnesses(): string {
+  const out: string[] = [];
+  out.push('');
+  out.push(`  ctxscale harnesses  ·  ${HARNESS_IDS.length} adapters`);
+  out.push('');
+  out.push('  auto        Detect from project files (default)');
+  for (const id of HARNESS_IDS) {
+    const info = HARNESS_INFO[id];
+    out.push(`  ${id.padEnd(10)}  ${info.label}: ${info.summary}`);
+  }
+  out.push('');
+  out.push('  Use --harness <id> or "harness" in ctxscale.config.json. Every adapter runs locally.');
+  out.push('');
+  return out.join('\n');
+}
+
 export function runCli(argv: string[], io: CliIO): number {
   try {
     const parsed = parseArgs(argv);
@@ -372,6 +426,11 @@ export function runCli(argv: string[], io: CliIO): number {
       return 0;
     }
 
+    if (parsed.command === 'harnesses') {
+      io.stdout(renderHarnesses());
+      return 0;
+    }
+
     if (parsed.command === 'init') {
       const rootArg = parsed.positionals[0] ?? parsed.root ?? '.';
       const result = initProject({ root: path.resolve(io.cwd, rootArg), force: parsed.force });
@@ -382,11 +441,13 @@ export function runCli(argv: string[], io: CliIO): number {
       return 0;
     }
 
+    const mergedEnv: NodeJS.ProcessEnv = { ...process.env, ...io.env };
+
     if (parsed.command === 'trace') {
       const root = parsed.root ? path.resolve(io.cwd, parsed.root) : io.cwd;
       const flags = buildFlags(parsed, io);
       const file = parsed.positionals[0] ?? '';
-      const result = traceProject({ root, file, ...flags });
+      const result = traceProject({ root, file, env: mergedEnv, ...flags });
       const format = parsed.format ?? 'pretty';
       if (format === 'json') io.stdout(`${JSON.stringify(result, null, 2)}\n`);
       else io.stdout(renderTracePretty(result, { color: resolveColor(parsed, io) }));
@@ -396,7 +457,7 @@ export function runCli(argv: string[], io: CliIO): number {
     // scan
     const root = path.resolve(io.cwd, parsed.positionals[0] ?? '.');
     const flags = buildFlags(parsed, io);
-    const result = scanProject({ root, ...flags });
+    const result = scanProject({ root, env: mergedEnv, ...flags });
     const format = (parsed.format ?? 'pretty') as OutputFormat;
     const color = resolveColor(parsed, io);
 

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Config, FailOn, ResolvedOptions, RuleSetting } from './types.js';
+import type { Config, FailOn, HarnessSetting, ResolvedOptions, RuleSetting } from './types.js';
 import { RULE_CATALOG } from './core/rules.js';
+import { HARNESS_SETTINGS, isHarnessSetting } from './harness.js';
 import { isFile } from './fsutil.js';
 
 export class CtxscaleError extends Error {
@@ -18,7 +19,7 @@ export const CONFIG_FILENAME = 'ctxscale.config.json';
 
 const FAIL_ON_VALUES: readonly FailOn[] = ['error', 'warning', 'none'];
 const RULE_VALUES: readonly RuleSetting[] = ['error', 'warning', 'info', 'off'];
-const KNOWN_KEYS = new Set(['budget', 'contextWindow', 'failOn', 'rules', 'includeUser', '$schema']);
+const KNOWN_KEYS = new Set(['budget', 'contextWindow', 'failOn', 'harness', 'rules', 'includeUser', '$schema']);
 const KNOWN_GROUPS = new Set(RULE_CATALOG.map((rule) => rule.group));
 const KNOWN_RULE_IDS = new Set(RULE_CATALOG.map((rule) => rule.id));
 
@@ -27,6 +28,7 @@ export interface OptionFlags {
   contextWindow?: number;
   includeUser?: boolean;
   failOn?: FailOn;
+  harness?: HarnessSetting;
   configPath?: string;
   noConfig?: boolean;
 }
@@ -39,7 +41,7 @@ export function validateConfig(raw: unknown, sourceLabel: string): Config {
   if (!isPlainObject(raw)) throw new CtxscaleError(`${sourceLabel}: expected a JSON object.`);
   for (const key of Object.keys(raw)) {
     if (!KNOWN_KEYS.has(key)) {
-      throw new CtxscaleError(`${sourceLabel}: unknown option "${key}". Known options: budget, contextWindow, failOn, rules, includeUser.`);
+      throw new CtxscaleError(`${sourceLabel}: unknown option "${key}". Known options: budget, contextWindow, failOn, harness, rules, includeUser.`);
     }
   }
   const config: Config = {};
@@ -63,6 +65,13 @@ export function validateConfig(raw: unknown, sourceLabel: string): Config {
       throw new CtxscaleError(`${sourceLabel}: "failOn" must be one of: error, warning, none.`);
     }
     config.failOn = value as FailOn;
+  }
+  if ('harness' in raw) {
+    const value = raw.harness;
+    if (typeof value !== 'string' || !isHarnessSetting(value)) {
+      throw new CtxscaleError(`${sourceLabel}: "harness" must be one of: ${HARNESS_SETTINGS.join(', ')}.`);
+    }
+    config.harness = value;
   }
   if ('includeUser' in raw) {
     const value = raw.includeUser;
@@ -113,11 +122,13 @@ export function resolveOptions(root: string, flags: OptionFlags = {}): ResolvedO
   const contextWindow = flags.contextWindow ?? config.contextWindow ?? DEFAULT_CONTEXT_WINDOW;
   const includeUser = flags.includeUser ?? config.includeUser ?? false;
   const failOn = flags.failOn ?? config.failOn ?? DEFAULT_FAIL_ON;
+  const harness = flags.harness ?? config.harness ?? 'auto';
   const rules = config.rules ?? {};
 
   if (!Number.isInteger(budget) || budget < 0) throw new CtxscaleError('--budget must be a non-negative integer (0 disables the budget).');
   if (!Number.isInteger(contextWindow) || contextWindow <= 0) throw new CtxscaleError('--window must be a positive integer.');
   if (!FAIL_ON_VALUES.includes(failOn)) throw new CtxscaleError('--fail-on must be one of: error, warning, none.');
+  if (!isHarnessSetting(harness)) throw new CtxscaleError(`--harness must be one of: ${HARNESS_SETTINGS.join(', ')}.`);
 
-  return { budget, budgetSource, contextWindow, includeUser, failOn, rules };
+  return { budget, budgetSource, contextWindow, includeUser, failOn, harness, rules };
 }

@@ -1,4 +1,5 @@
-import type { ImportNode, ScanResult, Severity } from './types.js';
+import type { HarnessId, ImportNode, ScanResult, Severity } from './types.js';
+import { harnessLabel } from './harness.js';
 
 function esc(value: string): string {
   return value
@@ -23,6 +24,12 @@ function plural(count: number, one: string, many = `${one}s`): string {
 
 function severityLabel(severity: Severity): string {
   return severity === 'error' ? 'error' : severity === 'warning' ? 'warning' : 'info';
+}
+
+function estimateFootnote(harness: HarnessId): string {
+  return harness === 'claude'
+    ? "est. tokens = chars ÷ 4, not Anthropic's tokenizer · not affiliated with Anthropic"
+    : "est. tokens = chars ÷ 4, not the provider's tokenizer · independent project";
 }
 
 function renderImports(nodes: ImportNode[], total: number, depth = 0): string {
@@ -218,7 +225,9 @@ export function renderHtmlReport(result: ScanResult): string {
 
   const generated = result.generatedAt.replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
   const budgetLabel = result.options.budget > 0 ? `${num(t.launchTokens)} / ${num(result.options.budget)} tok` : 'budget disabled';
-  const scopeLabel = result.options.includeUser ? 'project + user scope' : 'project scope';
+  const harness = harnessLabel(result.harness);
+  const scopeLabel = `${harness} · ${result.options.includeUser ? 'project + user scope' : 'project scope'}`;
+  const listingPhrase = t.visibleListingCount > 0 ? `, and the listing for ${t.visibleListingCount} visible ${plural(t.visibleListingCount, 'asset')}` : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -246,7 +255,7 @@ export function renderHtmlReport(result: ScanResult): string {
     <div>
       <p class="cs-eyebrow">Launch load · estimated tokens</p>
       <div class="cs-bignum">${num(t.launchTokens)}<span>est. tok</span></div>
-      <p class="cs-lede">What Claude Code loads before your first prompt: ${t.loadedFiles} instruction ${plural(t.loadedFiles, 'file')}, every resolved import, and the listing for ${t.visibleListingCount} visible ${plural(t.visibleListingCount, 'asset')}.</p>
+      <p class="cs-lede">What ${esc(harness)} loads before your first prompt: ${t.loadedFiles} instruction ${plural(t.loadedFiles, 'file')}${listingPhrase}.</p>
       <div class="cs-status-row">
         <span class="cs-status cs-status--${statusClass}">${result.status === 'pass' ? 'PASS' : 'FAIL'}</span>
         <span class="cs-counts">${countsLine}</span>
@@ -283,7 +292,7 @@ export function renderHtmlReport(result: ScanResult): string {
 
   <footer class="cs-footer">
     <span>ctxscale ${esc(result.version)} · local-only, no files uploaded</span>
-    <span>est. tokens = chars ÷ 4, not Anthropic's tokenizer · not affiliated with Anthropic</span>
+    <span>${esc(estimateFootnote(result.harness))}</span>
   </footer>
 </main>
 </body>

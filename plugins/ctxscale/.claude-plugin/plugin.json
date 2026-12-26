@@ -1,7 +1,7 @@
 {
   "name": "ctxscale",
-  "description": "Audit and slim what Claude Code loads before it answers: CLAUDE.md, rules, imports and skills. Zero tokens until you run /ctxscale:audit.",
-  "version": "0.1.0",
+  "description": "Audit and slim what Claude Code loads before it answers: CLAUDE.md, rules, imports and skills. Can also measure Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot and AGENTS.md setups. Zero tokens until you run /ctxscale:audit.",
+  "version": "0.2.0",
   "author": {
     "name": "Redecease",
     "url": "https://github.com/Redecease"
@@ -13,6 +13,8 @@
     "claude-code",
     "context",
     "claude-md",
+    "agents-md",
+    "codex",
     "lint"
   ]
 }

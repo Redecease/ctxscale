@@ -9,8 +9,8 @@
     {
       "name": "ctxscale",
       "source": "./plugins/ctxscale",
-      "description": "Audit and slim Claude Code's always-on context: CLAUDE.md, rules, imports, and skills.",
-      "version": "0.1.0"
+      "description": "Audit and slim Claude Code's always-on context, or another coding harness's: CLAUDE.md, AGENTS.md, rules, imports, and skills.",
+      "version": "0.2.0"
     }
   ]
 }

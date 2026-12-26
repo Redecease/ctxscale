@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>ctxscale — X-ray what Claude Code loads before it answers</title>
-  <meta name="description" content="ctxscale measures what Claude Code loads before your first prompt, lints CLAUDE.md, rules, imports and skills, and gates context bloat in CI. Free, local, zero runtime dependencies.">
+  <title>ctxscale — X-ray what your coding agent loads before it answers</title>
+  <meta name="description" content="ctxscale measures what Claude Code, Codex, OpenCode, Cursor, Gemini CLI or GitHub Copilot loads before the first prompt, lints the rules, imports and skills behind it, and gates context bloat in CI. Free, local, zero runtime dependencies.">
   <meta name="theme-color" content="#FFD52E">
   <meta property="og:title" content="ctxscale — Your CLAUDE.md is heavier than you think">
-  <meta property="og:description" content="Measure what Claude Code loads before it answers. Lint CLAUDE.md, rules, imports and skills. Gate context bloat in pull requests. Local-only, zero runtime dependencies.">
+  <meta property="og:description" content="Measure what your coding agent loads before it answers — Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot and AGENTS.md. Lint rules, imports and skills, and gate context bloat in pull requests. Local-only, zero runtime dependencies.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://redecease.github.io/ctxscale/">
   <meta property="og:image" content="https://redecease.github.io/ctxscale/social-preview.png">
@@ -31,7 +31,7 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="#demo">Live demo</a>
-        <a href="#measures">What it measures</a>
+        <a href="#measures">Harnesses</a>
         <a class="nav-optional" href="#trace">Trace</a>
         <a href="#rules">Rules</a>
         <a class="nav-optional" href="#ci">CI</a>
@@ -43,7 +43,7 @@
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap">
-        <p class="hero-kicker">A context X-ray for Claude Code</p>
+        <p class="hero-kicker">A context X-ray for coding agents</p>
         <h1 class="hero-title" id="hero-title">
           <span class="hero-line hero-line--soft">Your CLAUDE.md is</span>
           <span class="hero-line">heavier than you think.</span>
@@ -51,12 +51,12 @@
 
         <div class="hero-lower">
           <div class="hero-copy">
-            <p class="hero-lead">ctxscale measures what Claude Code loads before it answers, lints the CLAUDE.md, rules and skills behind it, and stops context bloat in pull requests.</p>
+            <p class="hero-lead">ctxscale measures what Claude Code, Codex, OpenCode, Cursor, Gemini CLI or GitHub Copilot loads before it answers, lints the rules, imports and skills behind it, and stops context bloat in pull requests.</p>
             <div class="command-row">
               <code class="command" id="hero-command">npx ctxscale</code>
               <button class="btn btn--ink" type="button" data-copy="#hero-command" aria-label="Copy command: npx ctxscale">Copy command</button>
             </div>
-            <p class="hero-facts">Runs locally. Zero runtime dependencies. MIT licensed. Node 20 or newer.</p>
+            <p class="hero-facts">Runs locally. Seven harness adapters. Zero runtime dependencies. MIT licensed. Node 20 or newer.</p>
           </div>
 
           <aside class="ticket" aria-label="Sample weigh ticket for the messy example project">
@@ -90,20 +90,20 @@
         <div class="split-head">
           <div>
             <p class="section-kicker">Live demo</p>
-            <h2 id="demo-title">Weigh your own CLAUDE.md.</h2>
+            <h2 id="demo-title">Weigh your own instruction file.</h2>
           </div>
-          <p class="section-lead">Edit the file below, paste yours, or load one of two examples. The rule engine is the same code the CLI runs, bundled for your browser. Nothing leaves this page.</p>
+          <p class="section-lead">Edit the text below, paste your CLAUDE.md, AGENTS.md, GEMINI.md or a rule body, or load one of two examples. The content-rule engine is the same code the CLI runs, bundled for your browser. Nothing leaves this page.</p>
         </div>
 
         <div class="demo-grid">
           <div class="editor">
             <div class="editor-bar">
-              <span class="editor-tab">CLAUDE.md</span>
+              <span class="editor-tab">instructions.md</span>
               <span class="editor-size" id="demo-size-note">0 lines</span>
             </div>
             <form id="demo-form" novalidate>
-              <label class="sr-only" for="demo-input">CLAUDE.md text to analyze</label>
-              <textarea id="demo-input" name="claude-md" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="demo-note" placeholder="# Paste your CLAUDE.md here"></textarea>
+              <label class="sr-only" for="demo-input">Instruction file text to analyze</label>
+              <textarea id="demo-input" name="instructions" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="demo-note" placeholder="# Paste a CLAUDE.md, AGENTS.md or GEMINI.md here"></textarea>
             </form>
             <div class="editor-toolbar">
               <div class="sample-group" role="group" aria-label="Load an example">
@@ -153,7 +153,7 @@
           </div>
         </div>
 
-        <p class="demo-note" id="demo-note"><strong>What this preview leaves out:</strong> imports, skills and user scope need real files on disk. Run <code>npx ctxscale</code> for the full launch report, <code>ctxscale trace</code> for one file, and <code>ctxscale scan . --fail-on warning</code> in CI. The browser preview treats the text above as a single file.</p>
+        <p class="demo-note" id="demo-note"><strong>What this preview leaves out:</strong> imports, path-scoped rules, skills and user scope need real files on disk. Run <code>npx ctxscale</code> for the full launch report — it auto-detects Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot or portable AGENTS.md, and <code>--harness &lt;id&gt;</code> picks one — <code>ctxscale trace &lt;file&gt;</code> for one file, and <code>ctxscale scan . --fail-on warning</code> in CI. The browser preview treats the text above as a single file.</p>
       </div>
     </section>
 
@@ -161,54 +161,59 @@
       <div class="wrap">
         <div class="split-head">
           <div>
-            <p class="section-kicker">What it measures</p>
-            <h2 id="measures-title">It reads the files Claude reads.</h2>
+            <p class="section-kicker">Seven harness adapters</p>
+            <h2 id="measures-title">It reads the files your agent reads.</h2>
           </div>
-          <p class="section-lead">ctxscale mirrors Claude Code's documented loading behavior at launch. If a file is counted, it is because Claude reads it before your first prompt.</p>
+          <p class="section-lead">ctxscale follows each harness's documented loading behavior. One shared budget and rule catalog, one adapter per harness. If a file is counted, it is because that harness reads it before your first prompt.</p>
         </div>
 
         <table class="manifest">
-          <caption class="sr-only">What ctxscale counts at launch, by layer</caption>
+          <caption class="sr-only">What ctxscale counts for each harness adapter</caption>
           <thead>
-            <tr><th scope="col">Layer</th><th scope="col">What it reads</th><th scope="col">Launch cost</th></tr>
+            <tr><th scope="col">Harness</th><th scope="col">What it reads at launch</th><th scope="col">On touch and notes</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td data-label="Layer"><strong>Memory</strong></td>
-              <td data-label="What it reads"><code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> and <code>CLAUDE.local.md</code> from each ancestor down to the working directory.</td>
-              <td data-label="Launch cost">Loaded text, after HTML comments are stripped.</td>
+              <td data-label="Harness"><strong>Claude Code</strong> <code>claude</code></td>
+              <td data-label="What it reads at launch"><code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> and <code>CLAUDE.local.md</code> across ancestors, with <code>AGENTS.md</code> fallback; <code>.claude/rules/**/*.md</code>; <code>@import</code> trees; visible skill, command and agent listings.</td>
+              <td data-label="On touch and notes"><code>paths:</code> rules join when a traced file matches. Imports load in full. Listing entries count only visible skills; bodies are on-demand.</td>
             </tr>
             <tr>
-              <td data-label="Layer"><strong>AGENTS.md</strong></td>
-              <td data-label="What it reads"><code>AGENTS.md</code> and <code>.claude/AGENTS.md</code> across the same chain, only when no CLAUDE file exists there. Importing <code>@AGENTS.md</code> from CLAUDE.md also counts.</td>
-              <td data-label="Launch cost">Loaded text. An ignored AGENTS.md gets a warning.</td>
+              <td data-label="Harness"><strong>Codex</strong> <code>codex</code></td>
+              <td data-label="What it reads at launch"><code>AGENTS.override.md</code>, <code>AGENTS.md</code> and fallback names across the project chain, first non-empty file per directory, capped by <code>project_doc_max_bytes</code> (32 KiB default). Global <code>$CODEX_HOME</code> with <code>--user</code>.</td>
+              <td data-label="On touch and notes">No on-touch layer: Codex builds one chain per run. Shadowed files, unreadable config and the byte limit are reported.</td>
             </tr>
             <tr>
-              <td data-label="Layer"><strong>Imports</strong></td>
-              <td data-label="What it reads"><code>@path</code> outside code blocks: relative to the importing file, <code>~</code> allowed, escaped spaces allowed. Four-hop limit, cycles and duplicates are handled.</td>
-              <td data-label="Launch cost">Loaded in full with the importing file. Splitting never saves context.</td>
+              <td data-label="Harness"><strong>OpenCode</strong> <code>opencode</code></td>
+              <td data-label="What it reads at launch">Global and workspace <code>AGENTS.md</code> up toward home with per-directory <code>CLAUDE.md</code> fallback, plus <code>opencode.json(c)</code> <code>instructions</code> files and globs.</td>
+              <td data-label="On touch and notes">Nested <code>AGENTS.md</code> load on touch. Remote URLs and missing entries are reported as not counted, never fetched.</td>
             </tr>
             <tr>
-              <td data-label="Layer"><strong>Rules</strong></td>
-              <td data-label="What it reads"><code>.claude/rules/**/*.md</code>. No <code>paths:</code> means launch. Valid <code>paths:</code> means on demand. Malformed frontmatter loads the rule always-on, as Claude does.</td>
-              <td data-label="Launch cost">Always-on text, or added when a traced file matches.</td>
+              <td data-label="Harness"><strong>Cursor</strong> <code>cursor</code></td>
+              <td data-label="What it reads at launch"><code>.cursorrules</code>, root and nested <code>AGENTS.md</code>, and <code>.cursor/rules/**/*.mdc</code> with <code>alwaysApply</code> or <code>globs</code>.</td>
+              <td data-label="On touch and notes">Glob-scoped <code>.mdc</code> rules and nested <code>AGENTS.md</code> join when a traced file matches. Missing or broken metadata is reported.</td>
             </tr>
             <tr>
-              <td data-label="Layer"><strong>Assets</strong></td>
-              <td data-label="What it reads">Skills, legacy commands and agents under <code>.claude/skills/</code>, <code>.claude/commands/</code> and <code>.claude/agents/</code>.</td>
-              <td data-label="Launch cost">Listing entry only: name, description and when_to_use, capped at 1,536 characters. Bodies are on-demand.</td>
+              <td data-label="Harness"><strong>Gemini CLI</strong> <code>gemini</code></td>
+              <td data-label="What it reads at launch"><code>GEMINI.md</code> (or <code>context.fileName</code>) from <code>~/.gemini</code> with <code>--user</code> and project root to cwd, with <code>@import</code> trees up to five hops.</td>
+              <td data-label="On touch and notes">Nested <code>GEMINI.md</code> files load on touch. Missing, cyclic and over-deep imports are findings.</td>
             </tr>
             <tr>
-              <td data-label="Layer"><strong>User scope</strong></td>
-              <td data-label="What it reads">With <code>--user</code>: personal instructions, rules, skills, commands and agents from <code>~/.claude</code> or <code>$CLAUDE_CONFIG_DIR</code>.</td>
-              <td data-label="Launch cost">Same rules as project scope. Stays on your machine.</td>
+              <td data-label="Harness"><strong>GitHub Copilot</strong> <code>copilot</code></td>
+              <td data-label="What it reads at launch"><code>.github/copilot-instructions.md</code>, <code>.github/instructions/**/*.instructions.md</code> and root <code>AGENTS.md</code> with <code>CLAUDE.md</code> / <code>GEMINI.md</code> fallback.</td>
+              <td data-label="On touch and notes"><code>.instructions.md</code> files with <code>applyTo</code> globs join when a traced file matches. Broken frontmatter or globs are reported.</td>
+            </tr>
+            <tr>
+              <td data-label="Harness"><strong>Portable AGENTS.md</strong> <code>agents</code></td>
+              <td data-label="What it reads at launch"><code>AGENTS.md</code> from the project root to the working directory — the baseline for any harness that reads <code>AGENTS.md</code>.</td>
+              <td data-label="On touch and notes">No overrides, fallbacks, byte cap or nested files. Use the harness's own adapter when you need its real precedence and limits.</td>
             </tr>
           </tbody>
         </table>
 
-        <p class="equation">launch load = launch files (with imports) + visible listing entries</p>
+        <p class="equation">launch load = instruction and rule files loaded at launch (+ Claude Code's visible asset listings)</p>
 
-        <p class="not-on-scale"><strong>Not on the scale:</strong> Claude's system prompt, built-in tools, MCP tool schemas, auto memory (<code>MEMORY.md</code>), plugin-provided assets, synced skills, managed policy, <code>claudeMdExcludes</code> and <code>skillOverrides</code>. Token numbers are estimates from <code>ceil(chars ÷ 4)</code>, not Anthropic's tokenizer. <a class="text-link text-link--yellow" href="https://github.com/Redecease/ctxscale/blob/main/docs/ARCHITECTURE.md">Read the accounting rules</a></p>
+        <p class="not-on-scale"><strong>Not on the scale:</strong> system prompts, built-in tools, MCP tool schemas, auto memory, managed policy, or skills, commands and agents listings for non-Claude adapters. Each adapter has its own documented gaps — Cursor user and team rules, Codex custom root markers, Gemini import-depth settings, Copilot nested AGENTS.md. Token numbers are estimates from <code>ceil(chars ÷ 4)</code>, not any provider's tokenizer. <a class="text-link text-link--yellow" href="https://github.com/Redecease/ctxscale/blob/main/docs/HARNESSES.md">Read the per-harness coverage</a> · <a class="text-link text-link--yellow" href="https://github.com/Redecease/ctxscale/blob/main/docs/ARCHITECTURE.md">accounting rules</a></p>
       </div>
     </section>
 
@@ -217,15 +222,15 @@
         <div class="trace-copy">
           <p class="section-kicker">Trace one file</p>
           <h2 id="trace-title">Some rules only wake up when you touch a file.</h2>
-          <p class="section-lead">A path-scoped rule costs nothing at launch, then joins the session the moment Claude opens a matching file. <code>ctxscale trace</code> shows the bill for one file before anyone is surprised.</p>
+          <p class="section-lead">A path-scoped rule costs nothing at launch, then joins the session the moment the agent opens a matching file — Claude <code>.claude/rules</code> with <code>paths:</code>, Cursor <code>.mdc</code> globs, Copilot <code>applyTo</code>, or nested OpenCode, Gemini and Cursor files. <code>ctxscale trace</code> shows the bill for one file before anyone is surprised.</p>
           <div class="command-row">
             <code class="command command--dark" id="trace-command">npx ctxscale trace src/api/users.ts</code>
             <button class="btn btn--paper" type="button" data-copy="#trace-command" aria-label="Copy trace command">Copy command</button>
           </div>
-          <p class="trace-foot">Follows Claude Code's documented glob behavior: braces, <code>**</code>, character classes, and paths relative to the rule's base directory.</p>
+          <p class="trace-foot">Follows each adapter's documented glob and directory behavior: braces, <code>**</code>, character classes, and paths relative to the rule's base directory. The sample output is the Claude Code adapter.</p>
         </div>
 
-        <div class="terminal" aria-label="Example trace output for src/api/users.ts">
+        <div class="terminal" aria-label="Example Claude Code trace output for src/api/users.ts">
           <div class="terminal-bar">
             <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="terminal-title">ctxscale trace · src/api/users.ts</span>
@@ -244,31 +249,31 @@ Total for this file          <span class="t-num t-total">384 tok</span>   <span 
       <div class="wrap">
         <div class="split-head">
           <div>
-            <p class="section-kicker">24 built-in checks</p>
+            <p class="section-kicker">30 built-in checks</p>
             <h2 id="rules-title">Tuned for signal, not noise.</h2>
           </div>
-          <p class="section-lead">Contradictions, dead imports, leaked credentials, invisible listings. Every check has a stable ID you can downgrade or silence. Config mistakes are the one thing you cannot silence.</p>
+          <p class="section-lead">Contradictions, dead imports, leaked credentials, shadowed files, invisible listings. Every check has a stable ID you can downgrade or silence. Config mistakes are the one thing you cannot silence.</p>
         </div>
 
         <div class="rules-grid">
           <article class="rule-group">
             <h3>Budget &amp; size</h3>
-            <p>Warns when launch load crosses your budget and errors past 2×. Flags files over 200 loaded lines or 40,000 characters.</p>
+            <p>Warns when launch load crosses your budget and errors past 2×. Flags files over 200 loaded lines or 40,000 characters, for every adapter.</p>
             <p class="rule-ids"><code>size/always-on-budget</code><code>size/file-lines</code><code>size/file-chars</code></p>
           </article>
           <article class="rule-group">
             <h3>Imports</h3>
-            <p>Catches missing files, cycles, imports past the four-hop limit, duplicates, files outside the project, and imports over 1,000 est. tokens that load every session.</p>
+            <p>Catches missing files, cycles, imports past the hop limit (four for Claude, five for Gemini), duplicates, files outside the project, and imports over 1,000 est. tokens that load every session.</p>
             <p class="rule-ids"><code>import/missing</code><code>import/cycle</code><code>import/depth-exceeded</code><code>import/duplicate</code><code>import/external</code><code>import/expensive</code></p>
           </article>
           <article class="rule-group">
             <h3>Memory &amp; scope</h3>
-            <p>Warns when AGENTS.md is ignored beside CLAUDE.md, when CLAUDE.local.md is not gitignored, when both CLAUDE.md locations exist, or when nothing is set up.</p>
+            <p>Claude Code checks: warns when AGENTS.md is ignored beside CLAUDE.md, when CLAUDE.local.md is not gitignored, when both CLAUDE.md locations exist, or when nothing is set up.</p>
             <p class="rule-ids"><code>memory/agents-md-ignored</code><code>memory/local-not-ignored</code><code>memory/both-locations</code><code>memory/no-instructions</code></p>
           </article>
           <article class="rule-group">
             <h3>Rule frontmatter</h3>
-            <p>Malformed YAML makes Claude load a rule always-on. A broken glob pattern silently matches nothing. Both are reported on the exact line.</p>
+            <p>Claude Code: malformed YAML makes Claude load a rule always-on. A broken glob pattern silently matches nothing. Both are reported on the exact line.</p>
             <p class="rule-ids"><code>rules/invalid-frontmatter</code><code>rules/invalid-path-pattern</code></p>
           </article>
           <article class="rule-group">
@@ -283,8 +288,18 @@ Total for this file          <span class="t-num t-total">384 tok</span>   <span 
           </article>
           <article class="rule-group">
             <h3>Skills, commands &amp; agents</h3>
-            <p>Missing descriptions, malformed frontmatter, listing entries past Claude Code's 1,536-character cap, and skill bodies that grew past 500 lines.</p>
+            <p>Claude Code listings: missing descriptions, malformed frontmatter, listing entries past the 1,536-character cap, and skill bodies that grew past 500 lines.</p>
             <p class="rule-ids"><code>assets/missing-description</code><code>assets/invalid-frontmatter</code><code>assets/entry-too-long</code><code>assets/body-large</code></p>
+          </article>
+          <article class="rule-group">
+            <h3>Harness rules</h3>
+            <p>Codex byte limits, shadowed files, unreadable harness config, broken Cursor or Copilot frontmatter and globs, and manual or remote instructions that never count at launch.</p>
+            <p class="rule-ids"><code>harness/limit-reached</code><code>harness/shadowed-file</code><code>harness/invalid-frontmatter</code><code>harness/invalid-pattern</code><code>harness/not-counted</code><code>harness/invalid-config</code></p>
+          </article>
+          <article class="rule-group">
+            <h3>Seven harness adapters</h3>
+            <p>One adapter per harness. <code>--harness</code> or <code>harness</code> in config picks one; auto-detection reads project markers in a fixed order, Claude Code first.</p>
+            <p class="rule-ids"><code>claude</code><code>codex</code><code>opencode</code><code>cursor</code><code>gemini</code><code>copilot</code><code>agents</code></p>
           </article>
           <article class="rule-group">
             <h3>Hard errors</h3>
@@ -294,7 +309,7 @@ Total for this file          <span class="t-num t-total">384 tok</span>   <span 
 
         <div class="rules-cta">
           <a class="btn btn--ink" href="https://github.com/Redecease/ctxscale/blob/main/docs/RULES.md">Read the full catalog</a>
-          <span>Defaults, fix hints and an example for all 24 checks.</span>
+          <span>Defaults, fix hints and an example for all 30 checks.</span>
         </div>
       </div>
     </section>
@@ -329,7 +344,7 @@ Total for this file          <span class="t-num t-total">384 tok</span>   <span 
     <span class="y-key">runs-on:</span> <span class="y-val">ubuntu-latest</span>
     <span class="y-key">steps:</span>
       <span class="y-punct">-</span> <span class="y-key">uses:</span> <span class="y-val">actions/checkout@v4</span>
-      <span class="y-punct">-</span> <span class="y-key">uses:</span> <span class="y-val">Redecease/ctxscale@v0.1.0</span>
+      <span class="y-punct">-</span> <span class="y-key">uses:</span> <span class="y-val">Redecease/ctxscale@v0.2.0</span>
         <span class="y-key">with:</span>
           <span class="y-key">fail-on:</span> <span class="y-val">warning</span></code></pre>
           </div>
@@ -338,7 +353,7 @@ Total for this file          <span class="t-num t-total">384 tok</span>   <span 
         <div class="install-band">
           <div class="install-copy">
             <h3>Take five seconds to weigh your setup.</h3>
-            <p>No account, no telemetry, no config required. Works on Node 20 or newer with any project that has a CLAUDE.md, AGENTS.md or .claude directory.</p>
+            <p>No account, no telemetry, no config required. Works on Node 20 or newer with any project that uses Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot or AGENTS.md.</p>
           </div>
           <div class="install-actions">
             <div class="command-row command-row--band">
@@ -365,18 +380,19 @@ Total for this file          <span class="t-num t-total">384 tok</span>   <span 
           <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="18" cy="18" r="18" fill="#FFD52E"/><path d="M25 8 11 19h7l-4 9 13-12h-7z" fill="#14130F"/></svg>
           <span class="brand-name">ctxscale</span>
         </a>
-        <p>X-ray what Claude Code loads before it answers. Local-only, zero runtime dependencies, MIT licensed.</p>
+        <p>X-ray what your coding agent loads before it answers. Seven harness adapters, local-only, zero runtime dependencies, MIT licensed.</p>
       </div>
       <nav class="footer-links" aria-label="Project links">
         <a href="https://github.com/Redecease/ctxscale">GitHub</a>
         <a href="https://www.npmjs.com/package/ctxscale">npm</a>
+        <a href="https://github.com/Redecease/ctxscale/blob/main/docs/HARNESSES.md">Harness coverage</a>
         <a href="https://github.com/Redecease/ctxscale/blob/main/docs/RULES.md">Rule catalog</a>
         <a href="https://github.com/Redecease/ctxscale/blob/main/docs/CONFIGURATION.md">Configuration</a>
         <a href="https://github.com/Redecease/ctxscale/blob/main/docs/CI.md">CI guide</a>
         <a href="https://github.com/Redecease/ctxscale/issues">Report an issue</a>
       </nav>
       <div class="footer-legal">
-        <p>Not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic. Token counts are estimates (chars ÷ 4), not Anthropic's tokenizer.</p>
+        <p>Not affiliated with or endorsed by Anthropic, OpenAI, GitHub, Cursor, Google or any other harness vendor. Claude, Claude Code, Codex, GitHub Copilot, Cursor and Gemini are trademarks of their respective owners. Token counts are estimates (chars ÷ 4), not any provider's tokenizer.</p>
         <p>© 2026 Redecease. Typefaces: Archivo and Spline Sans Mono (<a href="fonts/Archivo-OFL.txt">OFL</a>, <a href="fonts/SplineSansMono-OFL.txt">OFL</a>).</p>
       </div>
     </div>

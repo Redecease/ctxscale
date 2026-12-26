@@ -27,6 +27,7 @@ describe('config validation', () => {
         budget: 5000,
         contextWindow: 1000000,
         failOn: 'warning',
+        harness: 'codex',
         includeUser: true,
         rules: { 'secret/exposed': 'warning', 'content/*': 'off' },
       },
@@ -36,6 +37,7 @@ describe('config validation', () => {
       budget: 5000,
       contextWindow: 1000000,
       failOn: 'warning',
+      harness: 'codex',
       includeUser: true,
       rules: { 'secret/exposed': 'warning', 'content/*': 'off' },
     });
@@ -51,6 +53,8 @@ describe('config validation', () => {
     [{ budget: '100' }, /"budget" must be a non-negative integer/],
     [{ contextWindow: 0 }, /"contextWindow" must be a positive integer/],
     [{ failOn: 'always' }, /"failOn" must be one of/],
+    [{ harness: 'gemini-cli' }, /"harness" must be one of/],
+    [{ harness: 3 }, /"harness" must be one of/],
     [{ includeUser: 'yes' }, /"includeUser" must be true or false/],
     [{ rules: [] }, /"rules" must be an object/],
     [{ rules: { 'content/vague': 'fatal' } }, /rule "content\/vague" must be one of/],
@@ -70,6 +74,7 @@ describe('loadConfig and resolveOptions', () => {
       contextWindow: 200000,
       includeUser: false,
       failOn: 'error',
+      harness: 'auto',
       rules: {},
     });
 
@@ -82,7 +87,7 @@ describe('loadConfig and resolveOptions', () => {
     expect(overridden).toMatchObject({ budget: 0, budgetSource: 'flag', contextWindow: 100000, failOn: 'none', includeUser: false });
 
     const noConfig = resolveOptions(temp.dir, { noConfig: true });
-    expect(noConfig).toEqual({ budget: 4000, budgetSource: 'default', contextWindow: 200000, includeUser: false, failOn: 'error', rules: {} });
+    expect(noConfig).toEqual({ budget: 4000, budgetSource: 'default', contextWindow: 200000, includeUser: false, failOn: 'error', harness: 'auto', rules: {} });
   });
 
   it('loads a config from an explicit path and ignores the local config then', () => {

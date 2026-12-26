@@ -2,6 +2,8 @@ export type Severity = 'error' | 'warning' | 'info';
 export type RuleSetting = Severity | 'off';
 export type FailOn = 'error' | 'warning' | 'none';
 export type OutputFormat = 'pretty' | 'json' | 'markdown' | 'github';
+export type HarnessId = 'claude' | 'codex' | 'opencode' | 'cursor' | 'gemini' | 'copilot' | 'agents';
+export type HarnessSetting = 'auto' | HarnessId;
 export type Scope = 'user' | 'project' | 'local' | 'rule' | 'user-rule';
 export type LoadMode = 'launch' | 'conditional';
 
@@ -120,12 +122,16 @@ export interface ResolvedOptions {
   contextWindow: number;
   includeUser: boolean;
   failOn: FailOn;
+  /** Requested harness setting. The resolved harness is on ScanResult.harness. */
+  harness: HarnessSetting;
   rules: Record<string, RuleSetting>;
 }
 
 export interface ScanResult {
   tool: 'ctxscale';
   version: string;
+  /** Harness whose documented loading behavior was measured. */
+  harness: HarnessId;
   root: string;
   generatedAt: string;
   options: ResolvedOptions;
@@ -142,6 +148,7 @@ export interface Config {
   budget?: number;
   contextWindow?: number;
   failOn?: FailOn;
+  harness?: HarnessSetting;
   rules?: Record<string, RuleSetting>;
   includeUser?: boolean;
 }
@@ -149,6 +156,7 @@ export interface Config {
 export interface TraceResult {
   tool: 'ctxscale';
   version: string;
+  harness: HarnessId;
   root: string;
   file: string;
   generatedAt: string;
@@ -179,6 +187,8 @@ export interface LintDoc {
 }
 
 export interface ScanModel {
+  harness: HarnessId;
+  harnessSetting: HarnessSetting;
   root: string;
   contextWindow: number;
   budget: number;

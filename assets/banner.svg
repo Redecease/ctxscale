@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" width="1280" height="470" role="img" aria-labelledby="title desc">
-  <title id="title">ctxscale — Your CLAUDE.md is heavier than you think</title>
-  <desc id="desc">ctxscale is a context X-ray for Claude Code. A weigh ticket shows 327 estimated tokens at launch against a 4,000 token budget, with 2 errors, 6 warnings and 1 info.</desc>
+  <title id="title">ctxscale — X-ray what your coding agent loads before it answers</title>
+  <desc id="desc">ctxscale is a context X-ray for Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot and AGENTS.md setups. A weigh ticket shows 327 estimated tokens at launch against a 4,000 token budget, with 2 errors, 6 warnings and 1 info.</desc>
   <defs>
     <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1.15" fill="#14130F" opacity="0.15"/>
@@ -22,7 +22,7 @@
   <circle cx="80" cy="60" r="18" fill="#14130F"/>
   <path d="M87 50 L73 61 H80 L76 70 L90 58 H83 Z" fill="#FFD52E"/>
   <text x="108" y="69" class="display" font-size="27" letter-spacing="-0.6" fill="#14130F">ctxscale</text>
-  <text x="1218" y="65" text-anchor="end" class="mono" font-size="13" letter-spacing="1.6" fill="#3F3A26">CONTEXT X-RAY FOR CLAUDE CODE</text>
+  <text x="1218" y="65" text-anchor="end" class="mono" font-size="13" letter-spacing="1.6" fill="#3F3A26">CONTEXT X-RAY FOR CODING AGENTS</text>
 
   <!-- headline -->
   <text x="62" y="166" class="display" font-size="66" letter-spacing="-2.2" fill="#14130F">Your CLAUDE.md</text>
@@ -30,12 +30,13 @@
   <text x="62" y="314" class="display" font-size="66" letter-spacing="-2.2" fill="#14130F">you think.</text>
   <path d="M64 330 C 170 342, 292 342, 408 328" fill="none" stroke="#2547FF" stroke-width="8" stroke-linecap="round"/>
 
-  <text x="64" y="364" class="sans" font-size="19" font-weight="500" fill="#1F1C12">Measure what Claude Code loads before it answers. Lint CLAUDE.md, rules and skills.</text>
+  <text x="64" y="354" class="sans" font-size="16.5" font-weight="500" fill="#1F1C12">Measure what Claude Code, Codex, OpenCode, Cursor, Gemini CLI and GitHub Copilot load</text>
+  <text x="64" y="376" class="sans" font-size="16.5" font-weight="500" fill="#1F1C12">before they answer. Lint the rules, imports and skills behind it.</text>
 
   <!-- command pill -->
-  <rect x="64" y="384" width="238" height="44" rx="8" fill="#14130F"/>
-  <text x="92" y="412" class="mono" font-size="16" font-weight="700" fill="#FFD52E">$ npx ctxscale</text>
-  <text x="322" y="412" class="mono" font-size="12.5" letter-spacing="0.3" fill="#3F3A26">LOCAL ONLY · ZERO RUNTIME DEPS · MIT</text>
+  <rect x="64" y="392" width="238" height="42" rx="8" fill="#14130F"/>
+  <text x="92" y="419" class="mono" font-size="16" font-weight="700" fill="#FFD52E">$ npx ctxscale</text>
+  <text x="322" y="419" class="mono" font-size="12.5" letter-spacing="0.3" fill="#3F3A26">LOCAL ONLY · ZERO RUNTIME DEPS · MIT</text>
 
   <!-- weigh ticket -->
   <g transform="translate(838 84) rotate(2.3)">

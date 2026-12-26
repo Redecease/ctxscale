@@ -2,6 +2,37 @@
 
 All notable changes to ctxscale are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] — 2026-12-25
+
+Multi-harness release: ctxscale now measures what seven coding-agent harnesses load before they answer, with the same budget, content checks and reports.
+
+### Added
+
+- **Harness adapters** selected with `--harness <auto|claude|codex|opencode|cursor|gemini|copilot|agents>` or `"harness"` in `ctxscale.config.json`. Default is `auto`, which detects the harness from project files (Claude Code markers first, then OpenCode, Cursor, GitHub Copilot, Gemini CLI, Codex, portable `AGENTS.md`, and finally Claude Code).
+- **`ctxscale harnesses`** lists the adapters and what each measures.
+- **Codex adapter:** global (`$CODEX_HOME`, `--user`) and project chain from the nearest Git root to the working directory; `AGENTS.override.md`, `AGENTS.md` and `project_doc_fallback_filenames` precedence; first non-empty file per directory; `project_doc_max_bytes` limit (32 KiB default) read from `config.toml`.
+- **OpenCode adapter:** global and workspace `AGENTS.md` up toward home with per-directory `CLAUDE.md` fallback, `opencode.json(c)` `instructions` files and globs, `OPENCODE_DISABLE_PROJECT_CONFIG` / `OPENCODE_DISABLE_CLAUDE_CODE` switches, and nested `AGENTS.md` on touch.
+- **Cursor adapter:** `.cursorrules`, root and nested `AGENTS.md`, and `.cursor/rules/**/*.mdc` with `alwaysApply`, `globs` and `description` frontmatter; glob-scoped rules load in `trace`.
+- **Gemini CLI adapter:** `GEMINI.md` chain from `~/.gemini` (with `--user`) and project root to working directory, `context.fileName` settings, `@import` expansion up to five levels, and nested `GEMINI.md` on touch.
+- **GitHub Copilot adapter:** `.github/copilot-instructions.md`, `.github/instructions/**/*.instructions.md` with `applyTo` globs, and root `AGENTS.md` (then `CLAUDE.md`, then `GEMINI.md`) fallback.
+- **Portable `AGENTS.md` adapter:** project-root-to-working-directory `AGENTS.md` baseline for harnesses without a dedicated adapter.
+- **Six harness-specific checks** (catalog now 30): `harness/limit-reached`, `harness/shadowed-file`, `harness/invalid-frontmatter`, `harness/invalid-pattern`, `harness/not-counted`, `harness/invalid-config`.
+- `scanProject()` / `traceProject()` results include the resolved `harness` and `options.harness`; programmatic exports add `resolveHarnessId`, `detectHarness`, `HARNESS_IDS`, `HARNESS_INFO` and `HARNESS_SETTINGS`.
+- `docs/HARNESSES.md`: support matrix, auto-detection order, measured scope and honest limits for every adapter.
+- Root `AGENTS.md` contributor guide and a portable `ctxscale-audit` skill in `.agents/skills/`.
+
+### Changed
+
+- Reports name the active harness (`ctxscale 0.2.0 · Codex · project scope` and equivalents in Markdown, HTML and trace). Rule hints adapt to the active harness instead of referring to Claude-only paths.
+- `ctxscale init` writes `"harness": "auto"` to the generated config and uses a harness-neutral workflow step name.
+- `--user` now covers the global instruction scope of the active adapter (`$CODEX_HOME`, OpenCode global files and config, `~/.gemini`, `~/.claude`).
+
+### Known limits
+
+- Non-Claude adapters measure the instruction and rule layer. Skills, commands, agent listings and MCP configuration for those harnesses are not counted yet; Claude Code keeps its existing skill/command/agent listing coverage.
+- Each adapter documents its approximations in [docs/HARNESSES.md](docs/HARNESSES.md): for example Codex custom `project_root_markers`, Cursor user/team rules and `.md` rules, Gemini custom import depth, and Copilot nested `AGENTS.md` precedence are not modeled.
+- Token counts remain estimates (`ceil(chars / 4)`), not any provider's tokenizer.
+
 ## [0.1.0] — 2026-12-25
 
 First public release.

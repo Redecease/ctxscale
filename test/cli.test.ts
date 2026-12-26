@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RULE_CATALOG, RULE_IDS } from '../src/core/rules.js';
+import { VERSION } from '../src/version.js';
 import { invokeCli, makeTempDir, type TempProject } from './helpers.js';
 
 const temps: TempProject[] = [];
@@ -37,7 +38,7 @@ describe('CLI: help, version, and rules', () => {
 
     const version = invokeCli(['--version'], p.dir);
     expect(version.code).toBe(0);
-    expect(version.stdout.trim()).toBe('0.1.0');
+    expect(version.stdout.trim()).toBe(VERSION);
 
     const rules = invokeCli(['rules'], p.dir);
     expect(rules.code).toBe(0);
@@ -274,7 +275,7 @@ describe('CLI: trace and init', () => {
     expect(first.stdout).toContain('Created ctxscale.config.json');
     expect(first.stdout).toContain('Created .github/workflows/ctxscale.yml');
     const config = JSON.parse(p.read('ctxscale.config.json'));
-    expect(config).toEqual({ budget: 4000, contextWindow: 200000, failOn: 'error', rules: {} });
+    expect(config).toEqual({ budget: 4000, contextWindow: 200000, failOn: 'error', harness: 'auto', rules: {} });
     const workflow = p.read('.github/workflows/ctxscale.yml');
     expect(workflow).toContain('npx --yes ctxscale@latest scan . --format github --fail-on error');
     expect(workflow).toContain('pull_request');

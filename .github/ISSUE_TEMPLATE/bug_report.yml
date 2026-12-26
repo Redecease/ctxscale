@@ -12,22 +12,22 @@ body:
     attributes:
       label: ctxscale version
       description: Output of `npx ctxscale --version`.
-      placeholder: 0.1.0
+      placeholder: 0.2.0
     validations:
       required: true
   - type: input
     id: environment
     attributes:
       label: Environment
-      description: OS, Node version, and how you ran ctxscale (CLI, GitHub Action, plugin).
-      placeholder: Windows 11, Node 22.13, npx ctxscale scan .
+      description: OS, Node version, harness (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, portable AGENTS.md), and how you ran ctxscale (CLI, GitHub Action, plugin).
+      placeholder: Windows 11, Node 22.13, Codex, npx ctxscale scan . --harness codex
     validations:
       required: true
   - type: textarea
     id: repro
     attributes:
       label: Minimal reproduction
-      description: The smallest CLAUDE.md, rule, or skill files plus the command that shows the problem. Use placeholder secrets such as `sk-ant-api03-EXAMPLE...`.
+      description: The smallest CLAUDE.md, AGENTS.md, harness config, rule or skill files plus the command and `--harness` value that show the problem. Use placeholder secrets such as `sk-ant-api03-EXAMPLE...`.
       render: markdown
     validations:
       required: true
@@ -43,6 +43,23 @@ body:
       label: Actual result
       description: Include the relevant output. Redact paths and secrets.
       render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: Harness
+      description: Which adapter did you run or expect auto-detection to pick?
+      options:
+        - Claude Code (claude)
+        - Codex (codex)
+        - OpenCode (opencode)
+        - Cursor (cursor)
+        - Gemini CLI (gemini)
+        - GitHub Copilot (copilot)
+        - Portable AGENTS.md (agents)
+        - Auto-detection picked the wrong one
+        - Not harness-specific
     validations:
       required: true
   - type: dropdown

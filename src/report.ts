@@ -1,4 +1,5 @@
-import type { Finding, ImportNode, ScanResult, Severity, TraceResult } from './types.js';
+import type { Finding, HarnessId, ImportNode, ScanResult, Severity, TraceResult } from './types.js';
+import { harnessLabel } from './harness.js';
 
 export interface PrettyOptions {
   color?: boolean;
@@ -161,6 +162,12 @@ function ruleLine(style: Style): string {
   return `  ${style.dim('─'.repeat(WIDTH))}`;
 }
 
+function estimateNote(harness: HarnessId): string {
+  return harness === 'claude'
+    ? "est. tokens = chars ÷ 4, not Anthropic's tokenizer · not affiliated with Anthropic"
+    : "est. tokens = chars ÷ 4, not the provider's tokenizer · independent project";
+}
+
 export function renderPretty(result: ScanResult, options: PrettyOptions = {}): string {
   const style = createStyle(options.color ?? false);
   const out: string[] = [];
@@ -169,7 +176,7 @@ export function renderPretty(result: ScanResult, options: PrettyOptions = {}): s
   const rootDisplay = truncateStart(result.root, WIDTH - 10);
 
   out.push('');
-  out.push(`  ${style.bold('ctxscale')} ${style.dim(result.version)}  ${style.dim('·')}  ${scope}`);
+  out.push(`  ${style.bold('ctxscale')} ${style.dim(result.version)}  ${style.dim('·')}  ${harnessLabel(result.harness)}  ${style.dim('·')}  ${scope}`);
   out.push(`  ${style.dim(rootDisplay)}`);
   out.push('');
 
@@ -287,7 +294,7 @@ export function renderPretty(result: ScanResult, options: PrettyOptions = {}): s
   } else {
     out.push(`  ${style.red('FAIL')}  ${summary}  ${style.dim(`(fail-on: ${result.options.failOn})`)}`);
   }
-  out.push(`  ${style.dim(`est. tokens = chars ÷ 4, not Anthropic's tokenizer · not affiliated with Anthropic`)}`);
+  out.push(`  ${style.dim(estimateNote(result.harness))}`);
   out.push('');
   return out.join('\n');
 }
@@ -310,6 +317,7 @@ export function renderMarkdown(result: ScanResult): string {
   lines.push('');
   lines.push('| Metric | Value |');
   lines.push('| --- | --- |');
+  lines.push(`| Harness | ${harnessLabel(result.harness)} (\`${result.harness}\`) |`);
   lines.push(`| Launch load | **${num(totals.launchTokens)} est. tokens** (${pct(totals.launchPct, 2)} of ${num(result.options.contextWindow)} window) |`);
   lines.push(
     `| Budget | ${result.options.budget > 0 ? `${num(result.options.budget)} tokens (${Math.round(totals.budgetPct)}% used)` : 'disabled'} |`,
@@ -390,7 +398,11 @@ export function renderMarkdown(result: ScanResult): string {
     }
   }
   lines.push('');
-  lines.push('<sub>Estimated tokens use chars ÷ 4, not Anthropic\'s tokenizer. ctxscale is not affiliated with Anthropic.</sub>');
+  lines.push(
+    result.harness === 'claude'
+      ? "<sub>Estimated tokens use chars ÷ 4, not Anthropic's tokenizer. ctxscale is not affiliated with Anthropic.</sub>"
+      : "<sub>Estimated tokens use chars ÷ 4, not the provider's tokenizer. ctxscale is an independent project, not affiliated with the harness vendor.</sub>",
+  );
   lines.push('');
   return lines.join('\n');
 }
@@ -441,10 +453,11 @@ export function renderTracePretty(result: TraceResult, options: PrettyOptions = 
   const style = createStyle(options.color ?? false);
   const out: string[] = [];
   out.push('');
-  out.push(`  ${style.bold('ctxscale')} ${style.dim(result.version)}  ${style.dim('·')}  trace  ${style.dim('·')}  ${style.bold(result.file)}`);
+  out.push(`  ${style.bold('ctxscale')} ${style.dim(result.version)}  ${style.dim('·')}  ${harnessLabel(result.harness)}  ${style.dim('·')}  trace  ${style.dim('·')}  ${style.bold(result.file)}`);
   out.push(`  ${style.dim(truncateStart(result.root, WIDTH - 2))}`);
   out.push('');
-  out.push(sectionTitle('When Claude touches this file', style));
+  const actor = result.harness === 'claude' ? 'Claude' : result.harness === 'agents' ? 'your agent' : harnessLabel(result.harness);
+  out.push(sectionTitle(`When ${actor} touches this file`, style));
   out.push(ruleLine(style));
   out.push(`  ${padEndVisible('Loaded at launch', 34)}${padStartVisible(`${num(result.baseTokens)} tok`, 12)}  ${style.dim(`(${pct((result.baseTokens / Math.max(1, result.contextWindow)) * 100, 2)} of window)`)}`);
   out.push(`  ${padEndVisible('Path-scoped rules that now load', 34)}${padStartVisible(`+${num(result.addedTokens)} tok`, 12)}  ${style.dim(`(${result.added.length} ${plural(result.added.length, 'rule')})`)}`);
@@ -461,7 +474,7 @@ export function renderTracePretty(result: TraceResult, options: PrettyOptions = 
   }
   out.push('');
   for (const note of result.notes) out.push(`  ${style.dim(`· ${note}`)}`);
-  out.push(`  ${style.dim('· Skills and commands load when relevant or invoked, not by file path.')}`);
+  if (result.harness === 'claude') out.push(`  ${style.dim('· Skills and commands load when relevant or invoked, not by file path.')}`);
   out.push('');
   return out.join('\n');
 }
