@@ -1,0 +1,60 @@
+name: Bug report
+description: Something ctxscale measured, parsed, or printed incorrectly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please do not paste real API keys, private paths, or customer data.
+        For security issues, use private vulnerability reporting instead (see SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: ctxscale version
+      description: Output of `npx ctxscale --version`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node version, and how you ran ctxscale (CLI, GitHub Action, plugin).
+      placeholder: Windows 11, Node 22.13, npx ctxscale scan .
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The smallest CLAUDE.md, rule, or skill files plus the command that shows the problem. Use placeholder secrets such as `sk-ant-api03-EXAMPLE...`.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the relevant output. Redact paths and secrets.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: output
+    attributes:
+      label: Output format
+      options:
+        - pretty
+        - json
+        - markdown
+        - github
+        - html
+        - not format-specific
+    validations:
+      required: true

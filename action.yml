@@ -1,0 +1,66 @@
+name: ctxscale
+description: Check what Claude Code loads at launch, lint CLAUDE.md/rules/skills, and fail pull requests that exceed your context budget.
+author: Redecease
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  path:
+    description: Directory to scan, relative to the repository root.
+    required: false
+    default: .
+  budget:
+    description: Always-on token budget. Use 0 to disable. Defaults to ctxscale.config.json or 4000.
+    required: false
+    default: ''
+  window:
+    description: Context window size in tokens. Defaults to ctxscale.config.json or 200000.
+    required: false
+    default: ''
+  fail-on:
+    description: When to fail the step (error, warning, or none).
+    required: false
+    default: error
+  format:
+    description: Output format (github emits workflow annotations; pretty, markdown, json also work).
+    required: false
+    default: github
+  html:
+    description: Optional path for a self-contained HTML report.
+    required: false
+    default: ''
+  config:
+    description: Optional path to a ctxscale config file.
+    required: false
+    default: ''
+  args:
+    description: Extra arguments appended to the scan command.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_BUDGET: ${{ inputs.budget }}
+        INPUT_WINDOW: ${{ inputs.window }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_HTML: ${{ inputs.html }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_ARGS: ${{ inputs.args }}
+      run: |
+        set -euo pipefail
+        args=(scan "$INPUT_PATH" --format "$INPUT_FORMAT" --fail-on "$INPUT_FAIL_ON")
+        if [[ -n "$INPUT_BUDGET" ]]; then args+=(--budget "$INPUT_BUDGET"); fi
+        if [[ -n "$INPUT_WINDOW" ]]; then args+=(--window "$INPUT_WINDOW"); fi
+        if [[ -n "$INPUT_HTML" ]]; then args+=(--html "$INPUT_HTML"); fi
+        if [[ -n "$INPUT_CONFIG" ]]; then args+=(--config "$INPUT_CONFIG"); fi
+        if [[ -n "$INPUT_ARGS" ]]; then read -r -a extra <<< "$INPUT_ARGS"; args+=("${extra[@]}"); fi
+        npx --yes ctxscale@latest "${args[@]}"

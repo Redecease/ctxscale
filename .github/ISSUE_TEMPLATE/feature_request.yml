@@ -1,0 +1,27 @@
+name: Feature or new rule
+description: Suggest a new check, integration, or measurement improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you hitting?
+      description: Describe the real instruction setup and what ctxscale gets wrong or misses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: For a new lint rule, include an example that should be flagged and one that should not.
+      render: markdown
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project fit
+      options:
+        - label: This can work without network access or sending files off the machine.
+        - label: This can be implemented without adding a runtime dependency (or I explain why one is needed).
+        - label: I checked docs/RULES.md and existing issues first.

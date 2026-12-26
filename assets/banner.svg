@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 470" width="1280" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">ctxscale — Your CLAUDE.md is heavier than you think</title>
+  <desc id="desc">ctxscale is a context X-ray for Claude Code. A weigh ticket shows 327 estimated tokens at launch against a 4,000 token budget, with 2 errors, 6 warnings and 1 info.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#14130F" opacity="0.15"/>
+    </pattern>
+    <clipPath id="gaugeClip">
+      <rect x="24" y="142" width="324" height="18" rx="9"/>
+    </clipPath>
+    <style>
+      .display { font-family: "Archivo", "Arial Black", "Helvetica Neue", Impact, sans-serif; font-weight: 900; }
+      .sans { font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .mono { font-family: "Spline Sans Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="470" fill="#FFD52E"/>
+  <rect width="1280" height="470" fill="url(#dots)"/>
+
+  <!-- brand -->
+  <circle cx="80" cy="60" r="18" fill="#14130F"/>
+  <path d="M87 50 L73 61 H80 L76 70 L90 58 H83 Z" fill="#FFD52E"/>
+  <text x="108" y="69" class="display" font-size="27" letter-spacing="-0.6" fill="#14130F">ctxscale</text>
+  <text x="1218" y="65" text-anchor="end" class="mono" font-size="13" letter-spacing="1.6" fill="#3F3A26">CONTEXT X-RAY FOR CLAUDE CODE</text>
+
+  <!-- headline -->
+  <text x="62" y="166" class="display" font-size="66" letter-spacing="-2.2" fill="#14130F">Your CLAUDE.md</text>
+  <text x="62" y="240" class="display" font-size="66" letter-spacing="-2.2" fill="#14130F">is heavier than</text>
+  <text x="62" y="314" class="display" font-size="66" letter-spacing="-2.2" fill="#14130F">you think.</text>
+  <path d="M64 330 C 170 342, 292 342, 408 328" fill="none" stroke="#2547FF" stroke-width="8" stroke-linecap="round"/>
+
+  <text x="64" y="364" class="sans" font-size="19" font-weight="500" fill="#1F1C12">Measure what Claude Code loads before it answers. Lint CLAUDE.md, rules and skills.</text>
+
+  <!-- command pill -->
+  <rect x="64" y="384" width="238" height="44" rx="8" fill="#14130F"/>
+  <text x="92" y="412" class="mono" font-size="16" font-weight="700" fill="#FFD52E">$ npx ctxscale</text>
+  <text x="322" y="412" class="mono" font-size="12.5" letter-spacing="0.3" fill="#3F3A26">LOCAL ONLY · ZERO RUNTIME DEPS · MIT</text>
+
+  <!-- weigh ticket -->
+  <g transform="translate(838 84) rotate(2.3)">
+    <rect x="10" y="11" width="372" height="330" rx="12" fill="#14130F"/>
+    <rect x="0" y="0" width="372" height="330" rx="12" fill="#FFFDF7" stroke="#14130F" stroke-width="3"/>
+
+    <text x="24" y="35" class="mono" font-size="11.5" font-weight="600" fill="#5E5A4E">Weigh ticket / examples/messy</text>
+    <text x="24" y="114" class="display" font-size="80" letter-spacing="-3.5" fill="#14130F">327</text>
+    <text x="202" y="86" class="mono" font-size="13.5" font-weight="700" fill="#14130F">est. tokens</text>
+    <text x="202" y="106" class="mono" font-size="11.5" fill="#5E5A4E">at launch · 8% used</text>
+
+    <!-- meter -->
+    <rect x="24" y="142" width="324" height="18" rx="9" fill="#F1EBDC" stroke="#14130F" stroke-width="2.4"/>
+    <g clip-path="url(#gaugeClip)">
+      <rect x="24" y="142" width="32" height="18" fill="#2547FF"/>
+      <path d="M24 160 L34 142 M34 160 L44 142 M44 160 L54 142" stroke="#FFFDF7" stroke-width="1.6" opacity="0.35"/>
+    </g>
+    <text x="24" y="176" class="mono" font-size="10.5" fill="#5E5A4E">0</text>
+    <text x="348" y="176" text-anchor="end" class="mono" font-size="10.5" fill="#5E5A4E">4,000 token budget</text>
+
+    <!-- rows -->
+    <line x1="24" y1="190" x2="348" y2="190" stroke="#D9D3C4" stroke-width="1.5" stroke-dasharray="4 5"/>
+    <text x="24" y="213" class="mono" font-size="12.5" font-weight="700" fill="#14130F">CLAUDE.md + 1 import</text>
+    <text x="348" y="213" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#14130F">246</text>
+    <line x1="24" y1="223" x2="348" y2="223" stroke="#D9D3C4" stroke-width="1.5" stroke-dasharray="1 5"/>
+    <text x="24" y="243" class="mono" font-size="12.5" font-weight="600" fill="#14130F">.claude/rules/style.md</text>
+    <text x="348" y="243" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#14130F">40</text>
+    <line x1="24" y1="253" x2="348" y2="253" stroke="#D9D3C4" stroke-width="1.5" stroke-dasharray="1 5"/>
+    <text x="24" y="273" class="mono" font-size="12.5" font-weight="600" fill="#14130F">Asset listing (3 visible)</text>
+    <text x="348" y="273" text-anchor="end" class="mono" font-size="12.5" font-weight="700" fill="#14130F">41</text>
+
+    <!-- stamps -->
+    <rect x="24" y="288" width="76" height="24" rx="5" fill="#C92D1D"/>
+    <text x="62" y="304" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#FFFFFF">2 errors</text>
+    <rect x="108" y="288" width="92" height="24" rx="5" fill="#FFD52E" stroke="#14130F" stroke-width="1.6"/>
+    <text x="154" y="304" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#14130F">6 warnings</text>
+    <rect x="208" y="288" width="62" height="24" rx="5" fill="#2547FF"/>
+    <text x="239" y="304" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#FFFFFF">1 info</text>
+  </g>
+
+  <!-- stamp pin -->
+  <g transform="translate(1092 70) rotate(3)">
+    <rect x="0" y="0" width="174" height="32" rx="5" fill="#FFFDF7" stroke="#C92D1D" stroke-width="2.2"/>
+    <text x="87" y="21" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#C92D1D">missing import · line 3</text>
+  </g>
+</svg>

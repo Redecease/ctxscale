@@ -1,0 +1,66 @@
+{
+  "name": "ctxscale",
+  "version": "0.1.0",
+  "description": "X-ray what Claude Code loads before it answers: context budget, lint rules and a CI gate for CLAUDE.md, rules, imports and skills.",
+  "type": "module",
+  "bin": {
+    "ctxscale": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "docs",
+    "assets"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/postbuild.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo": "node dist/cli.js scan examples/messy",
+    "docs:rules": "node scripts/gen-rules-doc.mjs",
+    "example:report": "node scripts/build-example-report.mjs",
+    "site:demo": "node scripts/build-demo.mjs",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "claude-md",
+    "ai-agents",
+    "context-engineering",
+    "linter",
+    "developer-tools",
+    "agents"
+  ],
+  "license": "MIT",
+  "author": "Redecease (https://github.com/Redecease)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Redecease/ctxscale.git"
+  },
+  "homepage": "https://redecease.github.io/ctxscale/",
+  "bugs": {
+    "url": "https://github.com/Redecease/ctxscale/issues"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

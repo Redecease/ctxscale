@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Dogfood on this repository
+        run: node dist/cli.js scan . --format github --fail-on warning
+      - name: Smoke-test the demo fixture
+        if: matrix.node-version == 22
+        run: |
+          set +e
+          node dist/cli.js scan examples/messy --format json --html examples/messy-report.html > /tmp/ctxscale-demo.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          node -e "const r=JSON.parse(require('fs').readFileSync('/tmp/ctxscale-demo.json','utf8')); if (r.counts.error < 2 || r.counts.warning < 4) process.exit(1)"

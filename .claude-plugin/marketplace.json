@@ -1,0 +1,16 @@
+{
+  "name": "ctxscale",
+  "description": "The ctxscale project's Claude Code plugin marketplace.",
+  "owner": {
+    "name": "Redecease",
+    "url": "https://github.com/Redecease"
+  },
+  "plugins": [
+    {
+      "name": "ctxscale",
+      "source": "./plugins/ctxscale",
+      "description": "Audit and slim Claude Code's always-on context: CLAUDE.md, rules, imports, and skills.",
+      "version": "0.1.0"
+    }
+  ]
+}

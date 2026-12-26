@@ -1,0 +1,18 @@
+{
+  "name": "ctxscale",
+  "description": "Audit and slim what Claude Code loads before it answers: CLAUDE.md, rules, imports and skills. Zero tokens until you run /ctxscale:audit.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Redecease",
+    "url": "https://github.com/Redecease"
+  },
+  "homepage": "https://redecease.github.io/ctxscale/",
+  "repository": "https://github.com/Redecease/ctxscale",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "context",
+    "claude-md",
+    "lint"
+  ]
+}

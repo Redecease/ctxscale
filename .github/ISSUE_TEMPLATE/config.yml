@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/Redecease/ctxscale#readme
+    about: Install, commands, configuration, CI and limitations.
+  - name: Security issue
+    url: https://github.com/Redecease/ctxscale/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.
