@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Redecease/ctxscale@v0.2.0
+      - uses: Redecease/ctxscale@v0.2.1
         with:
           fail-on: warning
 ```
@@ -41,7 +41,7 @@ The action sets up Node 22, runs `npx --yes ctxscale@latest scan`, and defaults 
 ctxscale auto-detects the adapter from project markers (Claude Code → OpenCode → Cursor → GitHub Copilot → Gemini CLI → Codex → portable `AGENTS.md`). A repository that keeps files for several harnesses should choose explicitly: set `"harness"` in `ctxscale.config.json`, pass `--harness <id>` in `args`, or call the CLI directly with `--harness`. See [HARNESSES.md](HARNESSES.md) for the adapter IDs and what each measures.
 
 ```yaml
-      - uses: Redecease/ctxscale@v0.2.0
+      - uses: Redecease/ctxscale@v0.2.1
         with:
           fail-on: warning
           args: --harness opencode
@@ -58,7 +58,7 @@ GitHub annotations are compact; for a full table in the job summary run the CLI 
         with:
           node-version: 22
       - name: Context budget
-        run: npx --yes ctxscale@0.2.0 scan . --format markdown --fail-on warning >> "$GITHUB_STEP_SUMMARY"
+        run: npx --yes ctxscale@0.2.1 scan . --format markdown --fail-on warning >> "$GITHUB_STEP_SUMMARY"
 ```
 
 The Markdown report is still appended when the scan fails, so reviewers see the findings and the step is marked failed.
@@ -67,7 +67,7 @@ The Markdown report is still appended when the scan fails, so reviewers see the 
 
 ```yaml
       - name: Context report
-        run: npx --yes ctxscale@0.2.0 scan . --html ctxscale-report.html --fail-on warning --format pretty
+        run: npx --yes ctxscale@0.2.1 scan . --html ctxscale-report.html --fail-on warning --format pretty
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -87,20 +87,20 @@ The HTML file is self-contained: no CDN, fonts, scripts or network requests. It 
 Every runner with Node.js 20 or newer works:
 
 ```bash
-npx --yes ctxscale@0.2.0 scan . --fail-on warning
+npx --yes ctxscale@0.2.1 scan . --fail-on warning
 ```
 
 Useful variants:
 
 ```bash
 # JSON for a custom dashboard or policy step
-npx --yes ctxscale@0.2.0 scan . --format json > ctxscale.json
+npx --yes ctxscale@0.2.1 scan . --format json > ctxscale.json
 
 # Annotations without installing globally
-npx --yes ctxscale@0.2.0 scan . --format github --fail-on error
+npx --yes ctxscale@0.2.1 scan . --format github --fail-on error
 
 # Fail only on errors, warn on regressions through annotations
-npx --yes ctxscale@0.2.0 scan . --format github --fail-on error
+npx --yes ctxscale@0.2.1 scan . --format github --fail-on error
 ```
 
 Exit codes are `0` (pass), `1` (findings reached `--fail-on`) and `2` (usage, config or runtime failure). JSON output is valid on exit `1`.
@@ -128,7 +128,7 @@ Hooks run on the developer's machine where `--user` scope is available. Keep CI 
 ## Notes for teams
 
 - **Do not cache token counts as exact.** They are estimates from characters ÷ 4. Use budgets with headroom rather than razor-thin thresholds.
-- **Pin versions.** `@latest` in the composite action keeps rules current, which can introduce new warnings. If you need stable gates, call `npx ctxscale@0.2.0` directly or maintain your own wrapper.
+- **Pin versions.** `@latest` in the composite action keeps rules current, which can introduce new warnings. If you need stable gates, call `npx ctxscale@0.2.1` directly or maintain your own wrapper.
 - **Pick the harness explicitly in mixed repos.** Auto-detection is deterministic, not telepathic: a repo with both `CLAUDE.md` and `.cursor/rules/` counts as Claude Code until you set `"harness": "cursor"` or pass `--harness cursor`. That choice belongs in the shared config so local runs and CI agree.
 - **Config beats flags for policy.** Put the shared budget and rule overrides in `ctxscale.config.json` so local runs and CI agree.
 - **Gate warnings or errors, not both.** `--fail-on warning` is stricter and good for new repositories; `error` lets informational findings accumulate without blocking.

@@ -1,6 +1,6 @@
 {
   "name": "ctxscale",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "X-ray what coding agents load before they answer: context budget, lint rules and a CI gate for Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot, AGENTS.md, rules, imports and skills.",
   "type": "module",
   "bin": {

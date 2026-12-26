@@ -2,6 +2,17 @@
 
 All notable changes to ctxscale are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] — 2026-12-26
+
+Metadata and credit update for the maintainer's GitHub profile rename to [`Redecease`](https://github.com/Redecease). No runtime behavior changed.
+
+### Changed
+
+- Repository, issue, security, docs, badge, Action and site links now point to `github.com/Redecease/ctxscale`; the site and package homepage use `https://redecease.github.io/ctxscale/`.
+- npm `author`, `repository`, `homepage` and `bugs` metadata, plugin/marketplace author fields, `action.yml` author, issue template contacts and the code-of-conduct contact now credit Redecease.
+- MIT copyright and README credits now name Redecease.
+- Action and docs examples pin `@v0.2.1` and `ctxscale@0.2.1`.
+
 ## [0.2.0] — 2026-12-25
 
 Multi-harness release: ctxscale now measures what seven coding-agent harnesses load before they answer, with the same budget, content checks and reports.

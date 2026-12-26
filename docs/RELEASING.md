@@ -1,6 +1,6 @@
 # Releasing ctxscale
 
-Maintainer checklist for a release. The same steps apply to patches and minor releases; replace `0.2.0` below with the version being released.
+Maintainer checklist for a release. The same steps apply to patches and minor releases; replace `0.2.1` below with the version being released.
 
 ## 1. Bump versions everywhere
 
@@ -32,7 +32,7 @@ Confirm the tarball contains `dist/`, `action.yml`, `README.md`, `LICENSE`, and 
 npm pack
 mkdir /tmp/ctxscale-smoke && cd /tmp/ctxscale-smoke
 npm init -y
-npm install /path/to/ctxscale-0.2.0.tgz
+npm install /path/to/ctxscale-0.2.1.tgz
 npx ctxscale --version
 printf '# Demo\n\nRun `pnpm test` before committing.\n' > CLAUDE.md
 npx ctxscale scan .
@@ -50,20 +50,20 @@ npm publish
 
 ```bash
 npm view ctxscale version
-npx --yes ctxscale@0.2.0 --version
+npx --yes ctxscale@0.2.1 --version
 ```
 
-If a bad version ships, prefer `npm deprecate ctxscale@0.2.0 "reason"` and publish a patch; do not unpublish unless absolutely necessary.
+If a bad version ships, prefer `npm deprecate ctxscale@0.2.1 "reason"` and publish a patch; do not unpublish unless absolutely necessary.
 
 ## 4. Push the repository, tag, and GitHub release
 
 ```bash
 git push -u origin main
-git tag -a v0.2.0 -m "ctxscale 0.2.0"
-git push origin v0.2.0
+git tag -a v0.2.1 -m "ctxscale 0.2.1"
+git push origin v0.2.1
 ```
 
-Create a GitHub release from the tag and paste the changelog section. The docs reference the composite action as `Redecease/ctxscale@v0.2.0`; keep that tag on the release commit. If you later want a floating major tag, add `v1` and point docs at it deliberately.
+Create a GitHub release from the tag and paste the changelog section. The docs reference the composite action as `Redecease/ctxscale@v0.2.1`; keep that tag on the release commit. If you later want a floating major tag, add `v1` and point docs at it deliberately.
 
 ## 5. Turn on GitHub Pages
 
@@ -75,7 +75,7 @@ Repository **Settings → Pages → Build and deployment → Source: GitHub Acti
 
 ## 6. Verify the Action and plugin
 
-- **Action:** in a scratch public repository, add a workflow using `uses: Redecease/ctxscale@v0.2.0` with a `CLAUDE.md` that has a missing import. Confirm the step fails and a file annotation appears. Fix the import and confirm it passes.
+- **Action:** in a scratch public repository, add a workflow using `uses: Redecease/ctxscale@v0.2.1` with a `CLAUDE.md` that has a missing import. Confirm the step fails and a file annotation appears. Fix the import and confirm it passes.
 - **Plugin:** if you have Claude Code installed:
 
   ```text
@@ -93,8 +93,8 @@ Set the GitHub description to the first sentence of the README, add topics such 
 ## 8. Post-release smoke test
 
 ```bash
-npx --yes ctxscale@0.2.0 scan examples/messy
-npx --yes ctxscale@0.2.0 trace src/api/users.ts --root examples/messy
+npx --yes ctxscale@0.2.1 scan examples/messy
+npx --yes ctxscale@0.2.1 trace src/api/users.ts --root examples/messy
 ```
 
 Then close the milestone, open the next one, and label a few `good first issue` items from the ideas in `CONTRIBUTING.md`.

@@ -2,7 +2,7 @@
 
 # Lint rules
 
-ctxscale 0.2.0 ships with **30 checks**. Every finding has a stable ID you can use in `ctxscale.config.json`; see [Configuration](CONFIGURATION.md#rule-overrides) for changing severities or turning rules off.
+ctxscale 0.2.1 ships with **30 checks**. Every finding has a stable ID you can use in `ctxscale.config.json`; see [Configuration](CONFIGURATION.md#rule-overrides) for changing severities or turning rules off.
 
 | Group | Rules |
 | --- | ---: |

@@ -19,7 +19,7 @@ npx ctxscale --harness codex  # or name one: claude, opencode, cursor, gemini, c
 ```
 
 ```text
-  ctxscale 0.2.0  ·  Claude Code  ·  project scope
+  ctxscale 0.2.1  ·  Claude Code  ·  project scope
   ~/projects/acme-storefront
 
   CONTEXT BUDGET
@@ -111,7 +111,7 @@ Claude Code's `/context` and `/doctor` help inside a session. ctxscale is the pi
 Path-scoped rules are easy to get wrong, and their cost is invisible at launch. `ctxscale trace` simulates touching one file — for Claude `.claude/rules` with `paths:`, Cursor `.mdc` rules with `globs`, Copilot `.instructions.md` with `applyTo`, and nested OpenCode, Gemini or Cursor files. Codex has no on-touch instruction layer; its adapter says so.
 
 ```text
-  ctxscale 0.2.0  ·  Claude Code  ·  trace  ·  src/api/users.ts
+  ctxscale 0.2.1  ·  Claude Code  ·  trace  ·  src/api/users.ts
 
   WHEN CLAUDE TOUCHES THIS FILE
   ──────────────────────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Redecease/ctxscale@v0.2.0
+      - uses: Redecease/ctxscale@v0.2.1
         with:
           fail-on: warning
           # In a repo with several harnesses' files, pick the adapter:
